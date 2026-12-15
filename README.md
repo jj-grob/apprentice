@@ -2,11 +2,12 @@
 
 **Learn by design. Turn curiosity into capability.**
 
-Apprentice turns what you want to learn, and the manuals, videos and notes you already have, into short guided sessions that teach, set practice with a clear finish line, and bring back what you got stuck on. It's for adults teaching themselves a skill: an instrument, a piece of gear, a language, a program.
+Apprentice turns the material you already have into a learning plan built around what you want to be able to do, then guides you through it one short session at a time.
 
-> "Apprentice" is a working name. The learning methods it uses are supported by research; the app itself is still being tested.
+**[See a finished plan](https://jj-grob.github.io/apprentice/#example)**: no sign-in, opens a sample plan in your browser.<br>
+**[Build your own in Claude](https://claude.ai/artifact/4FJpjqbHhwddRoBwraTxqg)**: free, needs a Claude account. Your project is private to you.
 
-**Try it:** [open Apprentice in Claude](https://claude.ai/artifact/4FJpjqbHhwddRoBwraTxqg). It runs inside Claude, so you need a Claude account for the AI parts. Your project is private to you.
+Built for goals like learning a drum machine or synth, design software such as Blender, a language before a trip, or a new camera.
 
 ![A session in Apprentice: start the optional timer, jump to Practice, then Finish session, check the "done when", and see what's next](docs/session.gif)
 
@@ -89,7 +90,7 @@ Apprentice is one HTML file (`index.html`) that runs as a **Claude artifact**. I
 - **Per-user storage**, so each person's project is private to them
 - **Sign-in**, to know whose project to load
 
-Opened anywhere else, such as GitHub Pages or your own computer, the page loads and the example works, and it says up front that the mentor and plan builder are off.
+Opened anywhere else, such as [GitHub Pages](https://jj-grob.github.io/apprentice/#example) or your own computer, the page loads and the sample plan works, and it says up front that the mentor and plan builder are off. Adding `#example` to the address opens the sample plan directly.
 
 ## Taking your plan elsewhere
 
@@ -136,11 +137,17 @@ J.J. Grob built Apprentice with Claude, testing it on his own learning goals. Th
 
 ## Status
 
+"Apprentice" is a working name. The learning methods it uses are supported by research; the app itself is still being tested.
+
 Early, and being tested on one real learning project. Known gaps:
 
 - Lessons are written a few sessions ahead. They don't rewrite themselves after each session, but recall and Stuck? adapt to how sessions went.
 - It reads text, not PDFs or video. Paste transcripts and manual pages.
 - It runs only inside Claude for now.
+
+## Feedback
+
+Tried it? [Tell me how it went](https://github.com/jj-grob/apprentice/issues/new/choose), whether you only looked at the sample plan or finished a week of sessions. What got in the way is the most useful part.
 
 ## License
 

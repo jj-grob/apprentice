@@ -1,0 +1,36 @@
+name: I tried it
+description: Tell us how a plan or session went, good or bad.
+labels: [feedback]
+body:
+  - type: input
+    id: goal
+    attributes:
+      label: What were you learning?
+      placeholder: e.g. a synth, Blender, Spanish before a trip
+    validations:
+      required: true
+  - type: dropdown
+    id: got-to
+    attributes:
+      label: How far did you get?
+      options:
+        - Looked at the sample plan
+        - Built a plan
+        - Did one session
+        - Did two or more sessions
+    validations:
+      required: true
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked?
+  - type: textarea
+    id: didnt
+    attributes:
+      label: What got in the way, or felt wrong?
+      description: A lesson step that didn't match your gear, a confusing screen, anything.
+  - type: textarea
+    id: materials
+    attributes:
+      label: What materials did you give it? (optional)
+      description: Just the kinds, like "manual pages and two video transcripts". Don't paste anything private.

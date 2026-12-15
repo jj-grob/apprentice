@@ -16,5 +16,5 @@ $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Click ag
 addEventListener('hashchange',render);
 
 render();
-initStore().then(p=>{if(p&&p.status){const mine=Object.assign(blank(),p);if(EX)MINE=mine;else P=mine}if(!EX)render()});
+initStore().then(p=>{if(p&&p.status){const mine=Object.assign(blank(),p);if(EX)MINE=mine;else P=mine}if(location.hash==='#example'&&!EX){$('#tryex').click();return}if(!EX)render()});
 }
