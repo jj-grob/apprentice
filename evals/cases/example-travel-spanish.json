@@ -1,0 +1,485 @@
+{
+  "format": "apprentice-project",
+  "version": 1,
+  "note": "The built-in example project (Travel Spanish), extracted from src/js/18-example.js.",
+  "project": {
+    "status": "active",
+    "current": 9,
+    "chat": [],
+    "talk": [],
+    "gaps": [
+      {
+        "slot": "demo",
+        "advice": "Later on, a few short clips of everyday conversations at a market or cafe could help your listening sessions."
+      }
+    ],
+    "answers": {
+      "learn": "Conversational Spanish",
+      "why": "A trip to Mexico City; I want to talk to people, not point at menus",
+      "ability": "Order food, ask directions and handle small talk in Spanish by the trip",
+      "floor": "Order a full meal and pay without switching to English",
+      "great": "A five-minute chat with a stranger",
+      "time": "About 2.5 hours a week",
+      "schedule": "Weekday mornings at the kitchen table"
+    },
+    "materials": [
+      {
+        "id": "e1",
+        "title": "Spanish grammar handbook",
+        "url": "",
+        "note": "Library copy; chapters on present tense and numbers",
+        "slot": "reference"
+      },
+      {
+        "id": "e2",
+        "title": "Language Transfer: Complete Spanish",
+        "url": "",
+        "note": "Audio course that builds sentences step by step",
+        "slot": "demo"
+      },
+      {
+        "id": "e3",
+        "title": "Anki deck: 500 common words",
+        "url": "",
+        "note": "Daily recall drill",
+        "slot": "practice"
+      },
+      {
+        "id": "e4",
+        "title": "Dreaming Spanish street-food clips",
+        "url": "",
+        "note": "Real ordering at natural speed",
+        "slot": "examples"
+      }
+    ],
+    "done": {
+      "1": {
+        "on": "2026-12-12",
+        "note": "Vowels feel weird but okay"
+      },
+      "2": {
+        "on": "2026-12-13",
+        "note": "Numbers over 50 slow me down"
+      }
+    },
+    "plan": {
+      "v": 2,
+      "title": "Travel Spanish",
+      "goal": "Order food, ask directions and make small talk in Spanish by Wed, Dec 30",
+      "deadline": "2026-12-30",
+      "skills": [
+        {
+          "id": "s1",
+          "name": "Core sounds",
+          "area": "foundation",
+          "note": "Vowels and stress",
+          "after": []
+        },
+        {
+          "id": "s2",
+          "name": "Survival phrases",
+          "area": "foundation",
+          "note": "Greetings, please, thanks, sorry",
+          "after": []
+        },
+        {
+          "id": "s3",
+          "name": "Three request verbs",
+          "area": "core",
+          "note": "Quisiera, tiene, voy a",
+          "after": [
+            "s2"
+          ]
+        },
+        {
+          "id": "s4",
+          "name": "Numbers and prices",
+          "area": "core",
+          "note": "Saying and hearing them",
+          "after": [
+            "s1"
+          ]
+        },
+        {
+          "id": "s5",
+          "name": "Listening at full speed",
+          "area": "core",
+          "note": "Real speech, not textbook pace",
+          "after": [
+            "s1"
+          ]
+        },
+        {
+          "id": "s6",
+          "name": "Ordering and directions",
+          "area": "applied",
+          "note": "The main real-world use",
+          "after": [
+            "s3",
+            "s4"
+          ]
+        },
+        {
+          "id": "s7",
+          "name": "Small talk",
+          "area": "applied",
+          "note": "Questions back and forth",
+          "after": [
+            "s3",
+            "s5"
+          ]
+        }
+      ],
+      "sessions": [
+        {
+          "n": 1,
+          "date": "2026-12-12",
+          "minutes": 25,
+          "title": "Vowels and your first phrases",
+          "objective": "You can order a coffee with clean vowel sounds.",
+          "skills": [
+            "s1",
+            "s2"
+          ],
+          "detail": {
+            "v": 2,
+            "try": {
+              "minutes": 4,
+              "task": "Order a coffee out loud in Spanish with any words you know. Record it on your phone."
+            },
+            "lesson": {
+              "minutes": 8,
+              "title": "Five clean vowels and four lines for ordering",
+              "points": [
+                "Spanish has five vowel sounds, and each one always sounds the same: a as in father, e as in bet, i as in machine, o as in more, u as in rule.",
+                "Say every letter. There are no silent vowels, so café is ka-FEH.",
+                "Stress usually falls on the second to last syllable unless an accent mark says otherwise: CA-sa, but ca-FÉ.",
+                "Four lines get you through most short orders: hola, quisiera... por favor, ¿cuánto cuesta?, gracias."
+              ],
+              "example": {
+                "title": "Ordering a coffee",
+                "steps": [
+                  "Hola, buenos días.",
+                  "Quisiera un café, por favor. (kee-SYEH-rah oon kah-FEH)",
+                  "¿Cuánto cuesta?",
+                  "Gracias. Adiós."
+                ]
+              },
+              "notice": "Keep vowels short and clean. Don't let them slide like the English \"day\".",
+              "general": true,
+              "source": ""
+            },
+            "practice": {
+              "minutes": 10,
+              "task": "Record the coffee order again using the four lines, then swap in three other items.",
+              "steps": [
+                "Say the full order reading from the example.",
+                "Swap café for té, agua and pan dulce, one at a time.",
+                "Cover the example and say each order from memory.",
+                "Record your last try."
+              ],
+              "doneWhen": "You can say all four orders without reading, and each vowel sounds the same every time."
+            },
+            "check": {
+              "minutes": 3,
+              "against": "Dreaming Spanish street-food clips",
+              "questions": [
+                "Do your vowels sound like the speakers' or like English?",
+                "Where did you pause or switch to English?"
+              ]
+            },
+            "deeper": [
+              {
+                "material": "Language Transfer: Complete Spanish",
+                "where": "Tracks 1 to 4",
+                "adds": "More practice building sentences out loud"
+              }
+            ],
+            "why": {
+              "principle": "Try before you're taught",
+              "text": "A rough first try makes you notice the answers when the lesson comes, so they stick.",
+              "research": "In 2009, Nate Kornell, Matthew Hays and Robert Bjork found that trying to answer before being taught, even when people got it wrong, helped them remember the right answer better than simply studying it."
+            }
+          }
+        },
+        {
+          "n": 2,
+          "date": "2026-12-13",
+          "minutes": 25,
+          "title": "Numbers and prices",
+          "objective": "You can say and understand prices up to 100.",
+          "skills": [
+            "s4"
+          ],
+          "detail": {
+            "v": 2,
+            "recall": {
+              "minutes": 4,
+              "questions": [
+                "How do you say \"I would like a coffee, please\"?",
+                "What sound does the letter e make in Spanish?",
+                "Where does the stress fall in café?"
+              ]
+            },
+            "lesson": {
+              "minutes": 8,
+              "title": "Numbers you will hear at a food stand",
+              "points": [
+                "Learn 1 to 15 as single words: uno, dos, tres... quince. These come up most.",
+                "From 16 to 29 the numbers blend: dieciséis, veintiuno, veinticinco.",
+                "From 30 on, use tens plus y plus ones: treinta y cinco, cuarenta y ocho.",
+                "Prices sound like \"son cuarenta pesos\" (that's 40 pesos). Listen for the tens word first."
+              ],
+              "example": {
+                "title": "Paying for two tacos",
+                "steps": [
+                  "¿Cuánto cuesta? (How much is it?)",
+                  "Son cuarenta y ocho pesos. (It's 48 pesos.)",
+                  "Aquí tiene cincuenta. (Here's 50.)",
+                  "Gracias. (They hand you dos pesos back.)"
+                ]
+              },
+              "notice": "Hear the tens word first, then wait for the rest.",
+              "general": true,
+              "source": ""
+            },
+            "practice": {
+              "minutes": 10,
+              "task": "Run a price drill out loud.",
+              "steps": [
+                "Write ten prices between 15 and 99.",
+                "Say each one out loud as \"son ... pesos\".",
+                "Mix the order and say them faster.",
+                "Do three full exchanges: ask, hear a price, pay with a round number."
+              ],
+              "doneWhen": "You can say any price under 100 without stopping to count."
+            },
+            "check": {
+              "minutes": 3,
+              "against": "Dreaming Spanish street-food clips",
+              "questions": [
+                "Could you catch the prices when the speakers said them?",
+                "Which numbers made you stop?"
+              ]
+            },
+            "deeper": [
+              {
+                "material": "Spanish grammar handbook",
+                "where": "Chapter 2",
+                "adds": "Numbers above 100 when you need them"
+              }
+            ],
+            "why": {
+              "principle": "Pull it from memory",
+              "text": "Answering from memory makes yesterday's phrases stick. It does far more than reading them again.",
+              "research": "In a 2006 study by Henry Roediger and Jeffrey Karpicke, students who practiced recalling a passage remembered much more a week later than students who reread it, even though the rereaders felt more confident."
+            }
+          }
+        },
+        {
+          "n": 3,
+          "date": "2026-12-14",
+          "minutes": 25,
+          "title": "Three verbs that run most requests",
+          "objective": "You can ask for things politely with quisiera, tiene and voy a.",
+          "skills": [
+            "s3"
+          ],
+          "detail": {
+            "v": 2,
+            "recall": {
+              "minutes": 4,
+              "questions": [
+                "How do you say \"I would like a coffee, please\"?",
+                "Say 25, 48 and 90 pesos out loud.",
+                "How do you ask \"How much is it?\""
+              ]
+            },
+            "lesson": {
+              "minutes": 8,
+              "title": "Three verbs that run most requests",
+              "points": [
+                "Quiero means I want. Quisiera, I would like, is softer and better with people you don't know.",
+                "¿Tiene...? means Do you have...? It is the polite way to ask a shop or a cook.",
+                "Voy a means I'm going to. Put any verb after it: voy a pagar, I'm going to pay.",
+                "With these three you can build most requests: quisiera..., ¿tiene...?, voy a..."
+              ],
+              "example": {
+                "title": "Asking for something that isn't on the counter",
+                "steps": [
+                  "¿Tiene tacos al pastor? (Do you have tacos al pastor?)",
+                  "Sí. Quisiera dos, por favor. (Yes. I'd like two, please.)",
+                  "Voy a pagar con tarjeta. (I'm going to pay by card.)",
+                  "¿Cuánto es? (How much is it?)"
+                ]
+              },
+              "notice": "Use quisiera with strangers. Quiero can sound blunt.",
+              "general": true,
+              "source": ""
+            },
+            "practice": {
+              "minutes": 10,
+              "task": "Run a full street-food order out loud, playing both you and the cook.",
+              "steps": [
+                "Write a three-item order using quisiera, ¿tiene...? and voy a.",
+                "Say it once reading your notes.",
+                "Cover your notes and say it again. Change one item and one price.",
+                "Record the second run."
+              ],
+              "doneWhen": "You can order three items, ask about one more, and say how you'll pay, without notes."
+            },
+            "check": {
+              "minutes": 3,
+              "against": "Dreaming Spanish street-food clips",
+              "questions": [
+                "Where did you pause longest?",
+                "Did you use quisiera or quiero with the cook?",
+                "Does your word order match the speakers'?"
+              ]
+            },
+            "deeper": [
+              {
+                "material": "Spanish grammar handbook",
+                "where": "Chapter 4",
+                "adds": "Full verb tables if you want every form"
+              }
+            ],
+            "why": {
+              "principle": "Space it out, then mix it up",
+              "text": "Mixing yesterday's prices into today's practice feels harder than drilling one thing, and that is why both stick.",
+              "research": "In a 2007 study by Doug Rohrer and Kelli Taylor, students who practiced mixed problem types scored 63 percent on a test a week later, against 20 percent for students who practiced one type at a time."
+            }
+          }
+        },
+        {
+          "n": 4,
+          "date": "2026-12-15",
+          "minutes": 25,
+          "title": "Ordering food, start to finish",
+          "objective": "You can order a full meal and pay.",
+          "skills": [
+            "s6",
+            "s3"
+          ],
+          "detail": null
+        },
+        {
+          "n": 5,
+          "date": "2026-12-16",
+          "minutes": 30,
+          "title": "Hearing numbers at full speed",
+          "objective": "You can catch prices said at normal speed.",
+          "skills": [
+            "s5",
+            "s4"
+          ],
+          "detail": null
+        },
+        {
+          "n": 6,
+          "date": "2026-12-19",
+          "minutes": 30,
+          "title": "Asking for directions",
+          "objective": "You can ask for and follow simple directions.",
+          "skills": [
+            "s6"
+          ],
+          "detail": null
+        },
+        {
+          "n": 7,
+          "date": "2026-12-20",
+          "minutes": 30,
+          "title": "Ordering without a script",
+          "objective": "You can order without notes.",
+          "skills": [
+            "s6"
+          ],
+          "detail": null
+        },
+        {
+          "n": 8,
+          "date": "2026-12-21",
+          "minutes": 30,
+          "title": "Small talk: the first minute",
+          "objective": "You can greet, introduce yourself and ask one question back.",
+          "skills": [
+            "s7"
+          ],
+          "detail": null
+        },
+        {
+          "n": 9,
+          "date": "2026-12-22",
+          "minutes": 30,
+          "title": "Directions with a twist",
+          "objective": "You can handle directions when the answer isn't what you expected.",
+          "skills": [
+            "s6"
+          ],
+          "detail": null
+        },
+        {
+          "n": 10,
+          "date": "2026-12-23",
+          "minutes": 30,
+          "title": "Mixed review: food, prices, places",
+          "objective": "You can switch between food, prices and places without notes.",
+          "skills": [
+            "s2",
+            "s4",
+            "s6"
+          ],
+          "detail": null
+        },
+        {
+          "n": 11,
+          "date": "2026-12-26",
+          "minutes": 30,
+          "title": "Listening to real speech",
+          "objective": "You can follow a short real conversation.",
+          "skills": [
+            "s5"
+          ],
+          "detail": null
+        },
+        {
+          "n": 12,
+          "date": "2026-12-27",
+          "minutes": 30,
+          "title": "Full restaurant run",
+          "objective": "You can run a full restaurant visit.",
+          "skills": [
+            "s6",
+            "s7"
+          ],
+          "detail": null
+        },
+        {
+          "n": 13,
+          "date": "2026-12-28",
+          "minutes": 30,
+          "title": "Your weak spots",
+          "objective": "You can fix the two things you find hardest.",
+          "skills": [
+            "s3",
+            "s5"
+          ],
+          "detail": null
+        },
+        {
+          "n": 14,
+          "date": "2026-12-29",
+          "minutes": 30,
+          "title": "A day in the city, out loud",
+          "objective": "You can get through a full day of short exchanges.",
+          "skills": [
+            "s6",
+            "s7"
+          ],
+          "detail": null
+        }
+      ]
+    }
+  }
+}

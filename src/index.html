@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apprentice</title>
+<meta name="claude:search" content="Apprentice, a guided learning project tool for learning anything. A mentor chat asks eight short intake questions, then builds short sessions that each teach one idea with key points and a worked example, give a written practice task with a clear finish line, and end with a self-check against examples of good. Plans follow rules drawn from leading learning researchers and are reviewed against them. Each lesson explains why it works in plain words, and materials and pasted transcripts become optional links to go further. Like a practice journal or study planner with a coach built in.">
+<style>
+/* Apprentice. A deep indigo session map beside a quiet reading pane.
+   Apricot marks "now" and nothing else. Periwinkle marks progress shown. Switzer throughout. */
+<!--include:css/fonts.css--><!--include:css/tokens-and-type.css--></style>
+</head>
+<body>
+
+<style><!--include:css/layout.css--></style>
+<div class="shell setup" id="shell">
+<header class="topbar">
+  <div class="tbrand">Apprentice</div>
+  <nav id="tabs" hidden aria-label="Sections">
+    <a href="#today">Today</a><a href="#plan">Plan</a><a href="#skills">Skills</a><a href="#materials">Materials</a><a href="#mentor">Mentor</a><a href="#method">Method</a>
+  </nav>
+  <span class="tproj" id="ptitle"></span>
+</header>
+<aside class="side" id="side" aria-label="Map" tabindex="0"><div class="brand">Apprentice</div>
+<div class="sp" id="sp-welcome" hidden><h1 class="s-title w-h">Learn by design.</h1><p class="w-sub">Turn curiosity into capability.</p><div class="w-acts"><button class="btn inv" id="start">Start my plan</button><button class="sbtn big" id="tryex2">See an example first</button></div>
+<div class="wpic" aria-hidden="true"><p class="cap">Your plan, one session at a time</p><div class="grid" id="wgrid"></div><p class="cap">Today's session</p><div class="wtrack" style="margin-top:12px"><div class="d" style="flex:4">Recall</div><div class="n" style="flex:8">Lesson</div><div style="flex:12">Practice</div><div style="flex:4">Check</div></div></div></div>
+<div class="sp" id="sp-intake" hidden><h2 class="s-title s2">Set up your project</h2><p class="s-obj">Eight questions. Short answers are fine.</p><p class="prog" id="prog"></p><ol class="qlist" id="qlist"></ol><div class="s-foot"><button class="sbtn" id="tryex">See an example project</button></div></div>
+<div class="sp" id="sp-setup" hidden><h2 class="s-title s2">Set up your project</h2><ol class="qlist"><li class="done"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg></i><span>Define your goal</span></li><li class="now"><i>2</i><span>Gather your materials</span></li><li><i>3</i><span>Build your plan</span></li><li><i>4</i><span>Learn with a guide</span></li></ol></div>
+<div id="sidebody"></div></aside>
+<div class="body">
+<div class="banner" id="exbar" hidden><div class="wrap">Example project. Nothing here is saved. <button id="exit">Back to my project</button></div></div>
+<div class="notebar"><p id="note" class="small" role="status"></p></div>
+<style><!--include:css/setup.css--></style>
+<main id="v-welcome" class="pane wpane" hidden>
+  <p class="problem">Most of us were never taught how to learn. We collect books, save videos and start practicing, but knowing what to focus on, in what order and how to make it stick is another matter.</p>
+  <p class="problem">Apprentice helps you build a personal learning plan based on your goals, the time you have and what research tells us about how people learn.</p>
+  <ol class="how">
+    <li><span class="dot">1</span><div><b>Define your goal</b>Decide what you want to learn, why it matters and what you want to be able to do.</div></li>
+    <li><span class="dot">2</span><div><b>Gather your materials</b>Bring the books, manuals, videos and other resources you want to learn from. Apprentice organizes them around your goal.</div></li>
+    <li><span class="dot">3</span><div><b>Build your plan</b>Get a step-by-step learning plan tailored to what you already know, what you need to learn and the time you have available.</div></li>
+    <li><span class="dot">4</span><div><b>Learn with a guide</b>Work through short, focused sessions that combine teaching, hands-on practice and recall. Get help when you're stuck and revisit the skills that need more work.</div></li>
+  </ol>
+  <div class="trust"><b>Built on learning science.</b> The principles behind your learning plan draw on decades of research. Apprentice puts them into practice and explains why they work as you go. <a href="#method">See how it teaches</a></div>
+</main>
+
+<main id="v-intake" class="pane" hidden>
+  <h1>Let's set up what you want to learn</h1>
+  <p class="lede">Your mentor asks one question at a time and will push back if an answer is too vague to plan from. Then it sorts your materials and builds your sessions.</p>
+  <div class="chat" id="ichat" aria-live="polite"></div>
+  <form class="ask" id="iform"><textarea id="iin" placeholder="Type your answer" aria-label="Your answer"></textarea><button class="btn main" id="isend">Send</button></form>
+</main>
+
+<main id="v-materials" class="pane wide" hidden>
+  <h1>Your materials</h1>
+  <p class="lede" id="matlede">Everything you shared, sorted by how it helps you learn. You can build your plan now with what you have. Any suggestions below are optional, and you can add them anytime to improve your results.</p>
+  <div class="howread"><b>How Apprentice uses videos and documents</b>Apprentice can't watch videos or open links. It reads text. To let it teach from a video, paste the video's transcript (on YouTube, open the description under the video, choose "Show transcript", and copy it). For a long video, also paste its chapter list from the description, so lessons can link straight to the right minute. For a manual, paste the sections you're working on. Apprentice then teaches from them and points you to the right page or minute. If you have a playlist or a big course, add the videos you plan to use as separate items, each with its own link, so lessons can point to exactly the right one. Advanced option: some open-source tools turn a video into still frames an AI can look at. They help with very visual steps, but they use a lot more of your AI usage.</div>
+  <div class="slots" id="slots"></div>
+  <h2 class="addh">Add something</h2>
+  <form class="addform" id="addf">
+    <label for="mt">Name<input id="mt" required placeholder="MPC user manual"></label>
+    <label for="mu">Link (optional)<input id="mu" placeholder="https://"></label>
+    <label for="mn">Note (optional)<input id="mn" placeholder="Chapter 4 covers chopping"></label>
+    <label for="mx" class="wide">Transcript or text (optional)<textarea id="mx" placeholder="Paste a video transcript, manual pages or your notes so Apprentice can teach from them"></textarea></label>
+    <div><button class="btn">Add and sort</button></div>
+  </form>
+  <div class="row" id="buildrow"><button class="btn main" id="build">Build my plan</button><span class="small mute bmsg"></span></div>
+</main>
+
+<main id="v-today" hidden></main>
+
+<main id="v-plan" hidden></main>
+<main id="v-skills" class="pane wide" hidden></main>
+<main id="v-mentor" class="pane" hidden>
+  <h1>Ask your mentor</h1>
+  <p class="lede">Tell it what's not working or what's missing compared with your examples. It teaches the fix, gives you the next thing to practice, and points to the part of your materials that goes deeper.</p>
+  <div class="chat" id="tchat" aria-live="polite"></div>
+  <form class="ask" id="tform"><textarea id="tin" placeholder="What's lacking, or what are you stuck on?" aria-label="Message to mentor"></textarea><button class="btn main" id="tsend">Send</button></form>
+</main>
+<main id="v-method" class="pane wide" hidden>
+  <h1>How Apprentice teaches</h1>
+  <p class="lede">These principles come from researchers and practitioners who spent their careers studying how skill is built. Every plan and lesson is written to follow them, and a review pass checks each lesson against them and fixes what's off. Apprentice itself is still being tested; the methods are what the research supports.</p>
+  <div class="rules" id="rules"></div>
+  <div class="row"><button class="btn" id="mback">Back</button></div>
+</main>
+
+<footer><div class="wrap small mute"><span>Your project is private to you.</span><button class="btn" id="reset" hidden>Start over</button></div></footer>
+</div></div>
+
+<script><!--include:js/00-helpers.js--><!--include:js/01-method-rules.js--><!--include:js/02-storage.js--><!--include:js/03-ai.js--><!--include:js/04-sizing.js--><!--include:js/05-intake.js--><!--include:js/06-materials.js--><!--include:js/07-plan.js--><!--include:js/08-stuck-and-mentor.js--><!--include:js/09-setup-views.js--><!--include:js/10-device-keys.js--><!--include:js/11-lesson-view.js--><!--include:js/12-timer.js--><!--include:js/13-finish.js--><!--include:js/14-catch-up.js--><!--include:js/15-today.js--><!--include:js/16-export.js--><!--include:js/17-plan-skills-mentor-views.js--><!--include:js/18-example.js--><!--include:js/19-events.js--></script>
+</body>
+</html>
