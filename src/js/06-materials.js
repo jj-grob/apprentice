@@ -12,10 +12,10 @@ Return JSON only: {"items":[{"id":"","title":"","url":"","note":"","slot":"refer
 async function sortMaterials(extra){
   if(busy)return;busy=true;say('Sorting your materials...');renderMaterials();
   P.materials.forEach(m=>{if(!m.id)m.id=newId()});
-  const texts={};for(const m of[...P.materials,...(extra?[extra]:[])])if(m.text)texts[m.id]=m.text;
+  const texts={},files={};for(const m of[...P.materials,...(extra?[extra]:[])]){if(m.text)texts[m.id]=m.text;if(m.file)files[m.id]=m.file}
   try{
     const out=pj(await ai(sortPrompt(extra)));
-    P.materials=(out.items||[]).filter(i=>i&&i.title).map(i=>{const id=String(i.id||'')||newId();return{id,title:String(i.title),url:link(i.url),note:String(i.note||''),slot:SLOTS.some(s=>s.k===i.slot)?i.slot:'reference',text:texts[id]||''}});
+    P.materials=(out.items||[]).filter(i=>i&&i.title).map(i=>{const id=String(i.id||'')||newId();return{id,title:String(i.title),url:link(i.url),note:String(i.note||''),slot:SLOTS.some(s=>s.k===i.slot)?i.slot:'reference',text:texts[id]||'',...(files[id]?{file:files[id]}:{})}});
     if(extra&&!P.materials.some(m=>m.id===extra.id))P.materials.push({...extra,slot:'reference'});
     P.gaps=(out.gaps||[]).filter(g=>g&&g.advice).map(g=>({slot:String(g.slot),advice:String(g.advice)}));
     save();say('');

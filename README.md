@@ -78,7 +78,11 @@ Apprentice draws on principles from decades of research on how people learn and 
 
 ## Using your own materials
 
-Apprentice can't watch videos or open links. It reads text. To let it teach from a video, paste the transcript. On YouTube, open the description and choose "Show transcript." For a manual, paste the pages you're working on. For a playlist or course, add the videos you plan to use as separate items, each with its own link, so lessons can point to exactly the right one.
+**Upload your files.** Add a PDF manual, a Word file (.docx) or a text file in Materials. Apprentice reads the whole file in your browser, splits it into sections using its bookmarks or headings, and keeps the page numbers. For a Google Doc, choose File, then Download, then PDF or Microsoft Word, and upload that.
+
+**Every lesson looks up the pages it needs.** When Apprentice writes a lesson, a review, a Stuck? answer or a mentor reply, it picks the parts of your files and pasted text that match that topic, and cites the pages it used. A 100-page manual works: a lesson on MIDI sync is taught from the MIDI pages, not from the first chapter.
+
+Apprentice can't watch videos or open links. To let it teach from a video, paste the transcript. On YouTube, open the description and choose "Show transcript." Scanned PDFs with no text layer can't be read yet. For a playlist or course, add the videos you plan to use as separate items, each with its own link, so lessons can point to exactly the right one.
 
 The plan builder is told to use every material you give it, and the review pass flags any material that no lesson has used yet.
 
@@ -113,6 +117,15 @@ node evals/run.mjs                      # the cases in evals/cases
 node evals/run.mjs my-plan.json         # a plan you exported
 ```
 
+Before any release, run every check at once:
+
+```
+npm i --no-save jsdom@24 pdfjs-dist@3.11.174
+node scripts/verify.mjs --pdf your-manual.pdf
+```
+
+This checks the build, runs the lesson checks, and runs smoke tests that load the real page in a simulated browser with a stand-in for Claude. They cover a long plan build, a stalled call, a failed send, adding several files and videos at once, and lessons pulling the right pages from a real manual.
+
 `evals/cases/known-bad.json` is a plan broken on purpose; the run passes only if the checks catch exactly those breaks. See [evals/README.md](evals/README.md).
 
 ## The code
@@ -127,6 +140,9 @@ src/js/00-19-*.js     the app, in the order it runs: method rules, storage, AI, 
 PROMPTS.md            every prompt sent to the model, generated from src/
 scripts/build.mjs     inlines src/ into index.html and writes PROMPTS.md
 evals/                lesson checks and test cases
+tests/smoke.mjs       the page in a simulated browser, end to end
+scripts/verify.mjs    every check in one command
+CLAUDE.md             verification rules for anyone changing the code
 ```
 
 No dependencies. Edit `src/`, then run `node scripts/build.mjs`. `node scripts/build.mjs --check` tells you if `index.html` is out of date. The design system is in [DESIGN.md](DESIGN.md).
@@ -142,7 +158,7 @@ J.J. Grob built Apprentice with Claude, testing it on his own learning goals. Th
 Early, and being tested on one real learning project. Known gaps:
 
 - Lessons are written a few sessions ahead. They don't rewrite themselves after each session, but recall and Stuck? adapt to how sessions went.
-- It reads text, not PDFs or video. Paste transcripts and manual pages.
+- It reads PDF, Word and text files, not video or scanned pages. Paste video transcripts.
 - It runs only inside Claude for now.
 
 ## Feedback

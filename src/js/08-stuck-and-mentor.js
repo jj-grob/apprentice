@@ -16,13 +16,13 @@ Session: ${JSON.stringify({title:s.title,objective:s.objective})}
 The part they're stuck on: ${part}
 Tonight's lesson: ${JSON.stringify(d)}
 What they said: ${JSON.stringify(q||'(they did not say)')}
-Materials: ${matText(12000)}
+Materials (excerpts are the parts that best match tonight's lesson; PDF pages start with [p.N]): ${matText(12000,[s.title,s.objective,part,q,d&&d.lesson&&d.lesson.title,...(d&&d.lesson&&d.lesson.points||[])].join(' '))}
 Return JSON only: {"nudge":"","hint":"","source":"","answer":[""],"recallQ":""}`;
 }
 async function askStuck(n,part){
   const k=n+':'+part,st=ST[k],s=P.plan.sessions.find(x=>x.n===n);if(!st||!s||busy)return;
   busy=true;st.step='loading';render();
-  try{const r=pj(await ai(stuckPrompt(s,part,st.q)));st.res={nudge:String(r.nudge||''),hint:String(r.hint||''),source:String(r.source||''),answer:arr(r.answer),recallQ:String(r.recallQ||'')};st.step='nudge'}
+  try{await ensureSrc();const r=pj(await ai(stuckPrompt(s,part,st.q)));st.res={nudge:String(r.nudge||''),hint:String(r.hint||''),source:String(r.source||''),answer:arr(r.answer),recallQ:String(r.recallQ||'')};st.step='nudge'}
   catch(e){st.step='ask';st.err=errText(e)}
   busy=false;render();
 }
@@ -59,12 +59,13 @@ document.addEventListener('click',e=>{
 async function sendTalk(text){
   if(busy)return;busy=true;P.talk.push({r:'me',t:text});renderTalk(true);
   try{
+    await ensureSrc();
     const reply=await ai(`You are the learner's mentor, the link between them and their learning materials. You follow these principles from leading learning researchers:
 ${PANEL}
 ${STYLE} Under 170 words.
 When they name what is lacking or what they're stuck on: teach the fix yourself in a few concrete steps, map it to a skill in their plan, give one specific drill for the next session with a clear finish line, and point to the part of their materials that goes deeper (by title, with where only if their pasted text shows it). If their materials don't cover it, say so and label your answer as general knowledge. Push them to judge their own work against their examples of good. Plain text only.
 Project: ${JSON.stringify({answers:P.answers,plan:P.plan&&{goal:P.plan.goal,skills:P.plan.skills},done:P.done})}
-Materials: ${matText(12000)}
+Materials (excerpts are the parts that best match this conversation; PDF pages start with [p.N]): ${matText(12000,P.talk.filter(m=>m.r==='me').slice(-3).map(m=>m.t).join(' '))}
 Conversation:
 ${tx(P.talk)}`);
     P.talk.push({r:'mentor',t:reply.trim()});save();

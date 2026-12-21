@@ -82,7 +82,8 @@ function outlinePrompt(){
   return `You plan a learning project. Today is ${today()}. These principles come from leading learning researchers and practitioners. Treat them as hard rules:
 ${PANEL}
 Learner: ${JSON.stringify(P.answers)}
-Materials (titles only): ${JSON.stringify(P.materials.map(m=>({title:m.title,slot:m.slot,note:m.note})))}
+Materials (titles, and the sections of any uploaded file): ${JSON.stringify(P.materials.map(m=>({title:m.title,slot:m.slot,note:m.note,...(m.file?{contents:(m.file.secs||[]).slice(0,80).map(s=>s.f?`${s.t} (pp. ${s.f}-${s.e})`:s.t)}:{})})))}
+When a file's contents are listed, cover the parts of it the learner's goal needs, in a sensible order.
 Time: about ${S.W} minutes a week, so about ${S.per} sessions a week. Sessions 1 to 4 are ${S.early[0]} to ${S.early[1]} minutes. Later sessions are ${S.later[0]} to ${S.later[1]} minutes. Never longer than ${S.max}. More time means more sessions, not longer ones, but only on the days and times the learner named: one session per practice day, and two on the same day only if the learner named two times at least 3 hours apart. If their weekly time is more than fits, do not add sessions; the extra time is optional free play.
 Build:
 1. A skill map: 5 to 10 skills in areas foundation, core and applied, each with the ids it depends on. Start from what the learner already knows.
@@ -103,10 +104,10 @@ Learner: ${JSON.stringify(P.answers)}
 Plan: ${JSON.stringify({goal:pl.goal,skills:pl.skills,sessions:pl.sessions.map(s=>({n:s.n,title:s.title,objective:s.objective,minutes:s.minutes,skills:s.skills}))})}
 Sessions done, with the learner's notes on what was hard: ${JSON.stringify(P.done)}
 Things the learner got stuck on: ${JSON.stringify((P.stuck||[]).slice(-10).map(x=>({session:x.n,part:x.part,said:x.q,recall:x.recallQ})))}. Bring each one back as a recall question in the next session you write, and slow down on it in practice.
-Materials, with any text the learner pasted (transcripts, manual pages, notes): ${matText(24000)}
+Materials. "excerpts" are the parts of the learner's pasted text and uploaded files that best match these sessions. In uploaded PDFs each page starts with a tag like [p.83]. "contents" lists every section of an uploaded file: ${matText(24000,ns.map(n=>{const s=pl.sessions.find(x=>x.n===n);return s?[s.title,s.objective,...(s.skills||[]).map(id=>(pl.skills.find(k=>k.id===id)||{}).name||'')].join(' '):''}).join(' '))}
 How to write each lesson:
 - Teach it yourself. The lesson holds the real content: 3 to 5 key points, each one or two sentences with specifics (names of controls, steps, numbers, terms), and a worked example done step by step. Never make "watch this video" or "read this chapter" the lesson.
-- When the learner's pasted text covers the topic, teach from it and say where in "source" (page, section or timestamp). When it doesn't, teach from general knowledge and set "general": true. Never invent quotes, page numbers or timestamps.
+- When the excerpts cover the topic, teach from them and say where in "source" (material title plus page, section or timestamp). For a PDF, use the page numbers from its [p.N] tags. Only cite pages you were given. When it doesn't, teach from general knowledge and set "general": true. Never invent quotes, page numbers or timestamps.
 - Never guess the names of buttons, menus or screens on a specific device or program. Use a name only if it appears in the learner's pasted text or you are certain of it for that exact model. Otherwise describe the control by what it does and tell the learner which word to search for in their manual.
 - One main idea per lesson. Beginners get smaller steps and a full worked example. Later lessons give less hand-holding.
 - Session 1 is the learner's first contact with the subject, so keep it light: at most 3 key points and a worked example of at most 5 steps.
@@ -131,7 +132,7 @@ function reviewPrompt(lessons){
 ${PANEL}
 Learner: ${JSON.stringify({learn:P.answers.learn,prior:P.answers.prior,floor:P.answers.floor,great:P.answers.great,examples:P.answers.examples})}
 Lessons: ${JSON.stringify(lessons)}
-The learner's materials: ${matText(16000)}
+The learner's materials (excerpts are the parts that best match these lessons; PDF pages start with [p.N]): ${matText(16000,JSON.stringify(lessons).slice(0,6000))}
 ${unused.length?`These materials the learner gave have not been used in any lesson yet: ${JSON.stringify(unused)}. Wherever one fits a lesson below, add it to that lesson's "deeper" list, pointing to the specific part that fits.`:''}
 Every "deeper" item must point to a specific part (a page, section, tab, single video or timestamp), never a whole manual or playlist, unless the learner's materials give nothing more specific.
 ${STYLE}
@@ -159,7 +160,7 @@ Session: ${JSON.stringify({title:s.title,objective:s.objective})}
 The part they're stuck on: ${part}
 Tonight's lesson: ${JSON.stringify(d)}
 What they said: ${JSON.stringify(q||'(they did not say)')}
-Materials: ${matText(12000)}
+Materials (excerpts are the parts that best match tonight's lesson; PDF pages start with [p.N]): ${matText(12000,[s.title,s.objective,part,q,d&&d.lesson&&d.lesson.title,...(d&&d.lesson&&d.lesson.points||[])].join(' '))}
 Return JSON only: {"nudge":"","hint":"","source":"","answer":[""],"recallQ":""}`;
 }
 ```
@@ -170,12 +171,13 @@ Return JSON only: {"nudge":"","hint":"","source":"","answer":[""],"recallQ":""}`
 async function sendTalk(text){
   if(busy)return;busy=true;P.talk.push({r:'me',t:text});renderTalk(true);
   try{
+    await ensureSrc();
     const reply=await ai(`You are the learner's mentor, the link between them and their learning materials. You follow these principles from leading learning researchers:
 ${PANEL}
 ${STYLE} Under 170 words.
 When they name what is lacking or what they're stuck on: teach the fix yourself in a few concrete steps, map it to a skill in their plan, give one specific drill for the next session with a clear finish line, and point to the part of their materials that goes deeper (by title, with where only if their pasted text shows it). If their materials don't cover it, say so and label your answer as general knowledge. Push them to judge their own work against their examples of good. Plain text only.
 Project: ${JSON.stringify({answers:P.answers,plan:P.plan&&{goal:P.plan.goal,skills:P.plan.skills},done:P.done})}
-Materials: ${matText(12000)}
+Materials (excerpts are the parts that best match this conversation; PDF pages start with [p.N]): ${matText(12000,P.talk.filter(m=>m.r==='me').slice(-3).map(m=>m.t).join(' '))}
 Conversation:
 ${tx(P.talk)}`);
     P.talk.push({r:'mentor',t:reply.trim()});save();

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.2.0 (December 2026)
+
+- **Upload files.** Add a PDF, Word (.docx) or text file in Materials. Apprentice reads it in your browser, splits it into sections by its bookmarks or headings, and keeps page numbers. Google Docs work through File > Download.
+- **Lessons look up the right pages.** Lessons, reviews, Stuck? and the mentor now get the parts of your materials that match their topic, instead of the first 24,000 characters in list order. Long manuals are fully usable.
+- **A stalled call to Claude ends with a clear message** after 3 minutes of silence, instead of freezing the page. Long jobs that keep streaming, like building a plan, are never cut off.
+- **No silent clicks.** Adding files, adding videos and Build my plan wait for any job still running, with a message, instead of doing nothing.
+- **Add many at once.** + Add files and + Add a video take as many as you have, with drag and drop.
+- **Verification.** `node scripts/verify.mjs` runs the build check, lesson checks and new end-to-end smoke tests. CLAUDE.md sets the rule: nothing ships until it passes.
+- **Failed sends show why**, next to the message box, during the intake.
+- Exported data files carry uploaded file text, and loading one restores it. The lesson checks read it too.
+
 ## v0.1.0 (December 2026)
 
 The first public version.

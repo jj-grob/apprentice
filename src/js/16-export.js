@@ -6,7 +6,7 @@ function exportText(withText){
   S.filter(x=>P.done[x.n]).forEach(x=>out.push(`- Session ${x.n} ${P.done[x.n].level==='partly'?'partly done':P.done[x.n].level==='notyet'?'finished but not done yet':'done'} on ${P.done[x.n].on||'?'}${P.done[x.n].note?`. Note: ${P.done[x.n].note}`:''}`));
   (P.stuck||[]).forEach(x=>out.push(`- Got stuck in session ${x.n} (${x.part}) on ${x.on||'?'}${x.q?`: "${x.q}"`:''}${x.recallQ?`. Recall question to bring back: ${x.recallQ}`:''}`));out.push('');
   if((L.skills||[]).length){out.push('## Skills','');L.skills.forEach(k=>out.push(`- **${k.name}** (${k.area}): ${k.note}`));out.push('')}
-  out.push('## Materials','');(P.materials||[]).forEach(m=>{out.push(`### ${m.title}`,m.url?`Link: ${m.url}`:'',m.note||'');if(withText&&m.text)out.push('','Text the learner provided:','',m.text);out.push('')});
+  out.push('## Materials','');(P.materials||[]).forEach(m=>{out.push(`### ${m.title}`,m.url?`Link: ${m.url}`:'',m.note||'');if(m.file)out.push(`Uploaded file: ${m.file.name}${m.file.pages?`, ${m.file.pages} pages`:''}. Sections: ${(m.file.secs||[]).map(s=>s.f?`${s.t} (pp. ${s.f}-${s.e})`:s.t).join('; ')}`);if(withText&&m.text)out.push('','Text the learner provided:','',m.text);out.push('')});
   out.push('## Sessions','');
   S.forEach(x=>{const d=x.detail&&x.detail.v===2?x.detail:null;
     out.push(`### Session ${x.n}: ${x.title}${P.done[x.n]?' (done)':''}`,`${fmt(x.date)} · ${d?total(d):x.minutes} min`,x.objective?`Goal: ${x.objective}`:'','');
@@ -24,8 +24,9 @@ function exportText(withText){
   });
   return out.join('\n').replace(/\n{3,}/g,'\n\n');
 }
+const fileStem=()=>((P.plan&&P.plan.title||'plan').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/ +/g,'-')||'plan');
 function exportJSON(withText){
-  const p=JSON.parse(JSON.stringify(P));delete p.chat;if(!withText)p.materials.forEach(m=>{delete m.text});
+  const p=JSON.parse(JSON.stringify(P));delete p.chat;if(!withText)p.materials.forEach(m=>{delete m.text});else{p.src={};p.materials.forEach(m=>{if(SRC[m.id])p.src[m.id]=SRC[m.id]})}
   return JSON.stringify({format:'apprentice-project',version:1,exported:today(),
     progress:p.plan.sessions.map(s=>({n:s.n,date:s.date,title:s.title,done:p.done[s.n]?{on:p.done[s.n].on,level:p.done[s.n].level||'done',note:p.done[s.n].note||''}:null})),
     stuck:p.stuck||[],project:p},null,2);
@@ -38,18 +39,24 @@ function wireExport(){
   const t=$('#extext');if(!t)return;
   const fill=()=>{t.value=exportText($('#exfull').checked)};
   const dl=$('#exdl');(async()=>{let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}if(!d||!dl.isConnected)return;dl.hidden=false;dl.onclick=async()=>{const m=$('#exmsg');try{await d.save({filename:((P.plan.title||'plan').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/ +/g,'-')||'plan')+'.md',data:t.value});m.textContent='Saved.'}catch(e){m.textContent='Download didn\'t go through. Use Copy instead.'}}})();
-  const js=$('#exjson');(async()=>{let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}if(!d||!js.isConnected)return;js.hidden=false;js.onclick=async()=>{const m=$('#exmsg');try{await d.save({filename:((P.plan.title||'plan').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/ +/g,'-')||'plan')+'.json',data:exportJSON($('#exfull').checked)});m.textContent='Saved.'}catch(e){m.textContent='Download didn\'t go through. Use Copy instead.'}}})();
+  const js=$('#exjson');(async()=>{let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}if(!d||!js.isConnected)return;js.hidden=false;js.onclick=async()=>{const m=$('#exmsg');try{m.textContent='Preparing your data file...';const full=$('#exfull').checked;if(full)await ensureSrc();const miss=full?P.materials.filter(x=>x.file&&!SRC[x.id]).map(x=>x.title):[];
+      await d.save({filename:fileStem()+'.json',data:exportJSON(full)});m.textContent=miss.length?'Saved, but these uploaded files could not be loaded, so their text is not in it: '+miss.join(', ')+'. Reload the page and download again.':'Saved. Keep this file: Load a data file brings this plan back exactly.'}catch(e){m.textContent='Download didn\'t go through. Use Copy instead.'}}})();
   const fi=$('#exfile');if(fi)fi.onchange=async()=>{const m=$('#exmsg'),f=fi.files&&fi.files[0];fi.value='';if(!f)return;
     let raw;try{raw=JSON.parse(await f.text())}catch(e){m.textContent='That file isn\'t a plan file Apprentice can read.';return}
     const pr=raw&&(raw.project||raw.p||raw);
     if(!pr||!pr.plan||!Array.isArray(pr.plan.sessions)||!pr.plan.sessions.length){m.textContent='That file has no plan in it. Use a file made with Download data (.json).';return}
-    importPending=pr;m.innerHTML=`This replaces your current plan with <b>${esc(pr.plan.title||'the plan in the file')}</b> (${pr.plan.sessions.length} sessions). <button class="linkbtn" id="exconfirm">Replace my plan</button> <button class="linkbtn" id="excancel">Cancel</button>`;
+    importPending=pr;m.innerHTML=`This replaces your current plan with <b>${esc(pr.plan.title||'the plan in the file')}</b> (${pr.plan.sessions.length} sessions). Your current plan is downloaded as a backup file first. <button class="linkbtn" id="exconfirm">Replace my plan</button> <button class="linkbtn" id="excancel">Cancel</button>`;
     $('#excancel').onclick=()=>{importPending=null;m.textContent=''};
-    $('#exconfirm').onclick=()=>{const q=importPending;importPending=null;if(!q)return;
+    $('#exconfirm').onclick=async()=>{const q=importPending;if(!q)return;let backed=false;
+      if(P.plan){let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}
+        if(d){m.textContent='Saving a backup of your current plan first...';
+          try{await ensureSrc();await d.save({filename:fileStem()+'-backup-'+today()+'.json',data:exportJSON(true)});backed=true}
+          catch(e){m.textContent='Couldn\'t save a backup of your current plan, so nothing was replaced. Use Download data (.json) first, then load the file again.';importPending=null;return}}}
+      importPending=null;
       const keep={chat:P.chat,talk:P.talk},texts={};(P.materials||[]).forEach(x=>{if(x.text)texts[x.id]=x.text});
       const next=Object.assign(blank(),q);if(!q.chat)next.chat=keep.chat;if(!q.talk)next.talk=keep.talk;
       (next.materials||[]).forEach(x=>{if(!x.text&&texts[x.id])x.text=texts[x.id]});
-      P=next;DM=null;save();render();note('Plan loaded from your file.')}};
+      const src=next.src||{};delete next.src;P=next;DM=null;save();render();note('Plan loaded from your file.');m.textContent='Loaded '+(P.plan.title||'your plan')+'.'+(backed?' A backup of the plan it replaced was downloaded.':'');(async()=>{for(const id in src)if(Array.isArray(src[id])){const m=P.materials.find(x=>x.id===id);const n=await saveSrc(id,src[id]);if(m&&m.file)m.file.docs=n}save();render()})().catch(()=>note('The plan loaded, but its uploaded files did not save. Upload them again in Materials.'))}};
   fill();$('#exfull').onchange=fill;
   $('#excopy').onclick=async()=>{const m=$('#exmsg');try{await navigator.clipboard.writeText(t.value);m.textContent='Copied. Paste it into the other AI.'}catch(e){t.focus();t.select();m.textContent='Text selected. Press Cmd+C (or Ctrl+C) to copy.'}};
 }

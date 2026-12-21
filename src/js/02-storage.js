@@ -4,9 +4,9 @@ async function initStore(){
   const C=window.claude;
   if(C&&C.use){
     try{
-      const ref=await Promise.race([(async()=>{const u=await C.use('user');const d=await C.use('db');if(!u||!d)return null;const id=await u.id();return id?d.collection('data/users/'+id).doc('project'):null})(),new Promise(r=>setTimeout(()=>r(null),10000))]);
-      if(ref){store={mode:'db',ref};const first=unwrap(await ref.get());lastSaved=JSON.stringify(first);
-        try{if(typeof ref.onSnapshot==='function')ref.onSnapshot(snap=>{const p=unwrap(snap);if(!p||EX||busy)return;const j=JSON.stringify(p);if(j===lastSaved)return;lastSaved=j;P=Object.assign(blank(),p);render();note('Your plan was updated.')})}catch(e){}
+      const ref=await Promise.race([(async()=>{const u=await C.use('user');const d=await C.use('db');if(!u||!d)return null;const id=await u.id();if(!id)return null;const col=d.collection('data/users/'+id);return{col,ref:col.doc('project')}})(),new Promise(r=>setTimeout(()=>r(null),10000))]);
+      if(ref){store={mode:'db',ref:ref.ref,col:ref.col};const first=unwrap(await store.ref.get());lastSaved=JSON.stringify(first);
+        try{if(typeof store.ref.onSnapshot==='function')store.ref.onSnapshot(snap=>{const p=unwrap(snap);if(!p||EX||busy)return;const j=JSON.stringify(p);if(j===lastSaved)return;lastSaved=j;P=Object.assign(blank(),p);render();note('Your plan was updated.')})}catch(e){}
         return first}
     }catch(e){}
   }

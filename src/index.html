@@ -53,15 +53,33 @@
 <main id="v-materials" class="pane wide" hidden>
   <h1>Your materials</h1>
   <p class="lede" id="matlede">Everything you shared, sorted by how it helps you learn. You can build your plan now with what you have. Any suggestions below are optional, and you can add them anytime to improve your results.</p>
-  <div class="howread"><b>How Apprentice uses videos and documents</b>Apprentice can't watch videos or open links. It reads text. To let it teach from a video, paste the video's transcript (on YouTube, open the description under the video, choose "Show transcript", and copy it). For a long video, also paste its chapter list from the description, so lessons can link straight to the right minute. For a manual, paste the sections you're working on. Apprentice then teaches from them and points you to the right page or minute. If you have a playlist or a big course, add the videos you plan to use as separate items, each with its own link, so lessons can point to exactly the right one. Advanced option: some open-source tools turn a video into still frames an AI can look at. They help with very visual steps, but they use a lot more of your AI usage.</div>
+  <div class="howread"><b>How Apprentice uses your files, notes and videos</b>Upload anything you learn from: a PDF manual, your own notes, an old learning plan, a course handout. PDF, Word (.docx) and text files work. For a Google Doc, choose File, then Download, then PDF or Microsoft Word. Apprentice reads the whole file, keeps its sections and page numbers, and each lesson looks up the parts it needs.<br><br><b>Videos</b>Apprentice can't watch a video. It reads the video's transcript. On YouTube, open the description under the video, choose "Show transcript", and paste it into "Transcript or text". Add the video's link too, plus its chapter list if it has one, so lessons can send you to the right minute. TikTok and Instagram show captions on many videos but often don't let you copy them. When there's no transcript, some AI tools can watch a video or a YouTube link and write out what happens step by step, and open-source tools can turn a video into still frames an AI can look at. Paste what they give you into "Transcript or text". These use a lot more AI usage, so save them for very visual steps.</div>
   <div class="slots" id="slots"></div>
-  <h2 class="addh">Add something</h2>
+  <h2 class="addh">Add everything you have</h2>
+  <p class="small" id="fmsg" aria-live="polite"></p>
+  <div class="addgrid">
+    <section class="addcard" id="mdrop">
+      <h3>Files</h3>
+      <p class="small mute">Manuals, your notes, old learning plans, handouts. PDF, Word (.docx) or text. For a Google Doc, choose File, then Download, then PDF or Microsoft Word.</p>
+      <div class="row"><button type="button" class="btn plus" id="fpick">+ Add files</button><span class="small mute">or drag them here</span></div>
+      <input type="file" id="mfile" multiple accept=".pdf,.docx,.txt,.md,application/pdf" class="vh" aria-label="Choose files">
+      <ul class="queue" id="fqueue"></ul>
+      <button type="button" class="btn main" id="fadd" hidden>Add these files</button>
+    </section>
+    <section class="addcard">
+      <h3>Videos</h3>
+      <p class="small mute">Apprentice reads a video's transcript, not the video itself. See "Videos" above for where to find one. You can add a video now and paste its transcript later.</p>
+      <div id="vrows"></div>
+      <div class="row"><button type="button" class="btn plus" id="vplus">+ Add a video</button><button type="button" class="btn main" id="vadd" hidden>Add these videos</button></div>
+    </section>
+  </div>
+  <h3 class="addh2">Or add one link or pasted text</h3>
   <form class="addform" id="addf">
-    <label for="mt">Name<input id="mt" required placeholder="MPC user manual"></label>
+    <label for="mt">Name<input id="mt" placeholder="MPC user manual"></label>
     <label for="mu">Link (optional)<input id="mu" placeholder="https://"></label>
     <label for="mn">Note (optional)<input id="mn" placeholder="Chapter 4 covers chopping"></label>
     <label for="mx" class="wide">Transcript or text (optional)<textarea id="mx" placeholder="Paste a video transcript, manual pages or your notes so Apprentice can teach from them"></textarea></label>
-    <div><button class="btn">Add and sort</button></div>
+    <div><button class="btn" id="addbtn">Add and sort</button></div>
   </form>
   <div class="row" id="buildrow"><button class="btn main" id="build">Build my plan</button><span class="small mute bmsg"></span></div>
 </main>
@@ -86,6 +104,6 @@
 <footer><div class="wrap small mute"><span>Your project is private to you.</span><button class="btn" id="reset" hidden>Start over</button></div></footer>
 </div></div>
 
-<script><!--include:js/00-helpers.js--><!--include:js/01-method-rules.js--><!--include:js/02-storage.js--><!--include:js/03-ai.js--><!--include:js/04-sizing.js--><!--include:js/05-intake.js--><!--include:js/06-materials.js--><!--include:js/07-plan.js--><!--include:js/08-stuck-and-mentor.js--><!--include:js/09-setup-views.js--><!--include:js/10-device-keys.js--><!--include:js/11-lesson-view.js--><!--include:js/12-timer.js--><!--include:js/13-finish.js--><!--include:js/14-catch-up.js--><!--include:js/15-today.js--><!--include:js/16-export.js--><!--include:js/17-plan-skills-mentor-views.js--><!--include:js/18-example.js--><!--include:js/19-events.js--></script>
+<script><!--include:js/00-helpers.js--><!--include:js/01-method-rules.js--><!--include:js/02-storage.js--><!--include:js/03-ai.js--><!--include:js/04-sizing.js--><!--include:js/05-intake.js--><!--include:js/06-materials.js--><!--include:js/06b-files.js--><!--include:js/07-plan.js--><!--include:js/08-stuck-and-mentor.js--><!--include:js/09-setup-views.js--><!--include:js/10-device-keys.js--><!--include:js/11-lesson-view.js--><!--include:js/12-timer.js--><!--include:js/13-finish.js--><!--include:js/14-catch-up.js--><!--include:js/15-today.js--><!--include:js/16-export.js--><!--include:js/17-plan-skills-mentor-views.js--><!--include:js/18-example.js--><!--include:js/19-events.js--></script>
 </body>
 </html>
