@@ -37,6 +37,8 @@ const opener={r:'mentor',t:"Hi. I'll ask eight short questions to set up your le
 const blank=()=>({status:'intake',chat:[opener],answers:{},current:1,materials:[],gaps:[],plan:null,done:{},talk:[],stuck:[]});
 const ST={},OPEN=new Set();
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.n){d.open?OPEN.add(+d.dataset.n):OPEN.delete(+d.dataset.n)}},true);
+/* wait for the current job to finish (up to 2 minutes) instead of silently ignoring a click */
+const idle=async()=>{for(let i=0;busy&&i<1200;i++)await new Promise(r=>setTimeout(r,100))};
 let P=blank(),MINE=null,EX=false,busy=false,store={mode:'local'},lastView='',started=false,backTo='';
 
 function note(t){$('#note').textContent=t||''}

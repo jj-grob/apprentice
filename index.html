@@ -439,6 +439,7 @@ dialog.findlg .x{position:absolute;top:14px;right:14px}
   .slot,.rule{grid-template-columns:minmax(0,1fr)}.rule .who{grid-column:1}
   .addform{grid-template-columns:minmax(0,1fr)}
 }
+.addgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:12px}.addcard{border:2px dashed var(--line);border-radius:14px;padding:18px 20px;background:var(--panel)}.addcard h3{margin:0 0 4px;font-size:17px}.addcard.over{border-color:var(--focus);background:var(--field)}.addcard .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.btn.plus{font-weight:600}.queue{list-style:none;padding:0;margin:12px 0}.queue li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.vrow{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.vrow label{display:grid;gap:4px;font-size:14px}.vrow input,.vrow textarea{font-size:16px}.vrow textarea{min-height:80px}.vrow .linkbtn{justify-self:start}.addh2{margin-top:32px;font-size:17px}#fadd{margin-top:4px}
 </style>
 <main id="v-welcome" class="pane wpane" hidden>
   <p class="problem">Most of us were never taught how to learn. We collect books, save videos and start practicing, but knowing what to focus on, in what order and how to make it stick is another matter.</p>
@@ -462,15 +463,33 @@ dialog.findlg .x{position:absolute;top:14px;right:14px}
 <main id="v-materials" class="pane wide" hidden>
   <h1>Your materials</h1>
   <p class="lede" id="matlede">Everything you shared, sorted by how it helps you learn. You can build your plan now with what you have. Any suggestions below are optional, and you can add them anytime to improve your results.</p>
-  <div class="howread"><b>How Apprentice uses videos and documents</b>Apprentice can't watch videos or open links. It reads text. To let it teach from a video, paste the video's transcript (on YouTube, open the description under the video, choose "Show transcript", and copy it). For a long video, also paste its chapter list from the description, so lessons can link straight to the right minute. For a manual, paste the sections you're working on. Apprentice then teaches from them and points you to the right page or minute. If you have a playlist or a big course, add the videos you plan to use as separate items, each with its own link, so lessons can point to exactly the right one. Advanced option: some open-source tools turn a video into still frames an AI can look at. They help with very visual steps, but they use a lot more of your AI usage.</div>
+  <div class="howread"><b>How Apprentice uses your files, notes and videos</b>Upload anything you learn from: a PDF manual, your own notes, an old learning plan, a course handout. PDF, Word (.docx) and text files work. For a Google Doc, choose File, then Download, then PDF or Microsoft Word. Apprentice reads the whole file, keeps its sections and page numbers, and each lesson looks up the parts it needs.<br><br><b>Videos</b>Apprentice can't watch a video. It reads the video's transcript. On YouTube, open the description under the video, choose "Show transcript", and paste it into "Transcript or text". Add the video's link too, plus its chapter list if it has one, so lessons can send you to the right minute. TikTok and Instagram show captions on many videos but often don't let you copy them. When there's no transcript, some AI tools can watch a video or a YouTube link and write out what happens step by step, and open-source tools can turn a video into still frames an AI can look at. Paste what they give you into "Transcript or text". These use a lot more AI usage, so save them for very visual steps.</div>
   <div class="slots" id="slots"></div>
-  <h2 class="addh">Add something</h2>
+  <h2 class="addh">Add everything you have</h2>
+  <p class="small" id="fmsg" aria-live="polite"></p>
+  <div class="addgrid">
+    <section class="addcard" id="mdrop">
+      <h3>Files</h3>
+      <p class="small mute">Manuals, your notes, old learning plans, handouts. PDF, Word (.docx) or text. For a Google Doc, choose File, then Download, then PDF or Microsoft Word.</p>
+      <div class="row"><button type="button" class="btn plus" id="fpick">+ Add files</button><span class="small mute">or drag them here</span></div>
+      <input type="file" id="mfile" multiple accept=".pdf,.docx,.txt,.md,application/pdf" class="vh" aria-label="Choose files">
+      <ul class="queue" id="fqueue"></ul>
+      <button type="button" class="btn main" id="fadd" hidden>Add these files</button>
+    </section>
+    <section class="addcard">
+      <h3>Videos</h3>
+      <p class="small mute">Apprentice reads a video's transcript, not the video itself. See "Videos" above for where to find one. You can add a video now and paste its transcript later.</p>
+      <div id="vrows"></div>
+      <div class="row"><button type="button" class="btn plus" id="vplus">+ Add a video</button><button type="button" class="btn main" id="vadd" hidden>Add these videos</button></div>
+    </section>
+  </div>
+  <h3 class="addh2">Or add one link or pasted text</h3>
   <form class="addform" id="addf">
-    <label for="mt">Name<input id="mt" required placeholder="MPC user manual"></label>
+    <label for="mt">Name<input id="mt" placeholder="MPC user manual"></label>
     <label for="mu">Link (optional)<input id="mu" placeholder="https://"></label>
     <label for="mn">Note (optional)<input id="mn" placeholder="Chapter 4 covers chopping"></label>
     <label for="mx" class="wide">Transcript or text (optional)<textarea id="mx" placeholder="Paste a video transcript, manual pages or your notes so Apprentice can teach from them"></textarea></label>
-    <div><button class="btn">Add and sort</button></div>
+    <div><button class="btn" id="addbtn">Add and sort</button></div>
   </form>
   <div class="row" id="buildrow"><button class="btn main" id="build">Build my plan</button><span class="small mute bmsg"></span></div>
 </main>
@@ -547,6 +566,8 @@ const opener={r:'mentor',t:"Hi. I'll ask eight short questions to set up your le
 const blank=()=>({status:'intake',chat:[opener],answers:{},current:1,materials:[],gaps:[],plan:null,done:{},talk:[],stuck:[]});
 const ST={},OPEN=new Set();
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.n){d.open?OPEN.add(+d.dataset.n):OPEN.delete(+d.dataset.n)}},true);
+/* wait for the current job to finish (up to 2 minutes) instead of silently ignoring a click */
+const idle=async()=>{for(let i=0;busy&&i<1200;i++)await new Promise(r=>setTimeout(r,100))};
 let P=blank(),MINE=null,EX=false,busy=false,store={mode:'local'},lastView='',started=false,backTo='';
 
 function note(t){$('#note').textContent=t||''}
@@ -558,9 +579,9 @@ async function initStore(){
   const C=window.claude;
   if(C&&C.use){
     try{
-      const ref=await Promise.race([(async()=>{const u=await C.use('user');const d=await C.use('db');if(!u||!d)return null;const id=await u.id();return id?d.collection('data/users/'+id).doc('project'):null})(),new Promise(r=>setTimeout(()=>r(null),10000))]);
-      if(ref){store={mode:'db',ref};const first=unwrap(await ref.get());lastSaved=JSON.stringify(first);
-        try{if(typeof ref.onSnapshot==='function')ref.onSnapshot(snap=>{const p=unwrap(snap);if(!p||EX||busy)return;const j=JSON.stringify(p);if(j===lastSaved)return;lastSaved=j;P=Object.assign(blank(),p);render();note('Your plan was updated.')})}catch(e){}
+      const ref=await Promise.race([(async()=>{const u=await C.use('user');const d=await C.use('db');if(!u||!d)return null;const id=await u.id();if(!id)return null;const col=d.collection('data/users/'+id);return{col,ref:col.doc('project')}})(),new Promise(r=>setTimeout(()=>r(null),10000))]);
+      if(ref){store={mode:'db',ref:ref.ref,col:ref.col};const first=unwrap(await store.ref.get());lastSaved=JSON.stringify(first);
+        try{if(typeof store.ref.onSnapshot==='function')store.ref.onSnapshot(snap=>{const p=unwrap(snap);if(!p||EX||busy)return;const j=JSON.stringify(p);if(j===lastSaved)return;lastSaved=j;P=Object.assign(blank(),p);render();note('Your plan was updated.')})}catch(e){}
         return first}
     }catch(e){}
   }
@@ -577,20 +598,18 @@ function save(){
 
 /* AI */
 async function ai(prompt,tier){
-  const C=window.claude;const s=C&&C.use?await C.use('sample'):null;
+  const C=window.claude;const s=C&&C.use?await Promise.race([C.use('sample'),new Promise(r=>setTimeout(()=>r(null),20000))]):null;
   if(!s)throw{message:'The mentor is not available in this view. Open the page from Claude to use it.'};
-  const r=await s(prompt,{modelTier:tier||'default',cache:false});
-  return r&&r.text||'';
+  /* no fixed time limit: long jobs like building a plan stream for minutes. Give up only if nothing arrives for 3 minutes. */
+  const ac=new AbortController();let timer;
+  const stall=new Promise((_,rej)=>{const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{try{ac.abort()}catch(e){}rej({message:'The mentor stopped responding. Try again.'})},+window.APPRENTICE_STALL_MS||180000)};arm();ai.arm=arm});
+  try{const r=await Promise.race([s(prompt,{modelTier:tier||'default',cache:false,signal:ac.signal,onText:()=>ai.arm&&ai.arm()}),stall]);return r&&r.text||''}
+  finally{clearTimeout(timer)}
 }
 function pj(t){t=String(t).replace(/```(json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw{message:'The mentor sent back something I could not read. Try again.'};return JSON.parse(t.slice(a,b+1))}
 function errText(e){if(e&&e.code==='not_granted')return'Allow this page to use Claude, then try again.';if(e&&e.code==='rate_limited')return'The mentor is busy. Wait a minute and try again.';return(e&&e.message)||'Something went wrong. Try again.'}
 const STYLE='Sound like an exceptionally good teacher who respects the learner\'s intelligence, understands how people learn and makes complex things manageable. Five rules: intelligent, never academic; encouraging, never cheerleading; evidence-informed, never preachy; practical, never overwhelming; confident, never exaggerated. Use plain words at about a 7th grade reading level and short sentences. No em dashes, no hype, no praise like "great answer", no lecturing, and never claim results are proven or guaranteed.';
 const tx=a=>a.slice(-40).map(m=>(m.r==='me'?'Learner: ':'Mentor: ')+m.t).join('\n');
-function matText(limit){
-  let left=limit;
-  return JSON.stringify(P.materials.map(m=>{const t=(m.text||'').slice(0,Math.max(0,Math.min(8000,left)));left-=t.length;return{title:m.title,slot:m.slot,note:m.note,text:t}}));
-}
-
 /* session sizing comes from the rules, not from dividing the week */
 function weekly(){
   const n=+P.answers.weeklyMinutes;if(n>0)return n;const s=String(P.answers.time||'');
@@ -637,8 +656,9 @@ async function sendIntake(text){
     P.chat.push({r:'mentor',t:String(out.reply||'')});
     if(out.complete){P.status='materials';P.current=9}
     save();
-  }catch(e){P.chat.pop();$('#iin').value=text;note(errText(e))}
+  }catch(e){P.chat.pop();$('#iin').value=text;note(errText(e));var ierr=errText(e)}
   busy=false;render();
+  if(ierr){const c=$('#ichat');if(c){const d=document.createElement('p');d.className='small';d.setAttribute('role','alert');d.style.cssText='color:#b3261e;margin:8px 0';d.textContent='Not sent: '+ierr;c.appendChild(d);d.scrollIntoView({block:'nearest'})}}
   if(P.status==='materials'&&!P.materials.length&&!EX)sortMaterials();
 }
 
@@ -656,10 +676,10 @@ Return JSON only: {"items":[{"id":"","title":"","url":"","note":"","slot":"refer
 async function sortMaterials(extra){
   if(busy)return;busy=true;say('Sorting your materials...');renderMaterials();
   P.materials.forEach(m=>{if(!m.id)m.id=newId()});
-  const texts={};for(const m of[...P.materials,...(extra?[extra]:[])])if(m.text)texts[m.id]=m.text;
+  const texts={},files={};for(const m of[...P.materials,...(extra?[extra]:[])]){if(m.text)texts[m.id]=m.text;if(m.file)files[m.id]=m.file}
   try{
     const out=pj(await ai(sortPrompt(extra)));
-    P.materials=(out.items||[]).filter(i=>i&&i.title).map(i=>{const id=String(i.id||'')||newId();return{id,title:String(i.title),url:link(i.url),note:String(i.note||''),slot:SLOTS.some(s=>s.k===i.slot)?i.slot:'reference',text:texts[id]||''}});
+    P.materials=(out.items||[]).filter(i=>i&&i.title).map(i=>{const id=String(i.id||'')||newId();return{id,title:String(i.title),url:link(i.url),note:String(i.note||''),slot:SLOTS.some(s=>s.k===i.slot)?i.slot:'reference',text:texts[id]||'',...(files[id]?{file:files[id]}:{})}});
     if(extra&&!P.materials.some(m=>m.id===extra.id))P.materials.push({...extra,slot:'reference'});
     P.gaps=(out.gaps||[]).filter(g=>g&&g.advice).map(g=>({slot:String(g.slot),advice:String(g.advice)}));
     save();say('');
@@ -670,13 +690,118 @@ async function sortMaterials(extra){
   busy=false;render();
 }
 
+/* files: read PDFs, Word files and text files into sections that lessons look up by topic */
+const SRC={};let srcLoading=null;
+const LIBS={pdf:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'],docx:['https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js']};
+function loadJs(u){return new Promise((ok,no)=>{const fail=()=>no({message:'Could not load the file reader. Check your connection and try again.'});if(document.querySelector(`script[src="${u}"][data-ok]`))return ok();const s=document.createElement('script');s.src=u;const t=setTimeout(fail,30000);s.onload=()=>{clearTimeout(t);s.dataset.ok='1';ok()};s.onerror=()=>{clearTimeout(t);fail()};document.head.appendChild(s)})}
+async function libs(k){if(k==='pdf'&&window.pdfjsLib||k==='docx'&&window.mammoth)return;for(const u of LIBS[k])await loadJs(u)}
+const isVideo=f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|avi|mkv)$/i.test(f.name);
+const fileKind=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'?'pdf':/\.docx$/i.test(f.name)?'docx':/\.(txt|md|markdown)$/i.test(f.name)||/^text\//.test(f.type)?'text':'';
+
+/* PDF: text per page, then sections from the PDF's bookmarks, or groups of pages if it has none */
+async function readPdf(buf,prog){
+  await libs('pdf');
+  const pdf=await window.pdfjsLib.getDocument({data:buf}).promise,pages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    const tc=await(await pdf.getPage(i)).getTextContent();let t='',y=null;
+    for(const it of tc.items){if(y!==null&&Math.abs(it.transform[5]-y)>2)t+='\n';else if(t&&!t.endsWith(' '))t+=' ';t+=it.str;y=it.transform[5]}
+    pages.push(t.replace(/[ \t]+/g,' ').trim());if(prog&&i%5===0)prog(`page ${i} of ${pdf.numPages}`);
+  }
+  const marks=[];
+  try{const walk=async(items,depth)=>{for(const o of items||[]){let p=null;try{const d=typeof o.dest==='string'?await pdf.getDestination(o.dest):o.dest;if(d)p=await pdf.getPageIndex(d[0])+1}catch(e){}if(p&&depth<=1)marks.push({title:String(o.title||'').trim(),page:p});await walk(o.items,depth+1)}};await walk(await pdf.getOutline(),0)}catch(e){}
+  return{pages,marks};
+}
+function pdfSections(pages,marks){
+  let m=(marks||[]).filter(x=>x.title&&x.page>=1&&x.page<=pages.length).sort((a,b)=>a.page-b.page);
+  const d=[];for(const x of m)if(!d.length||d[d.length-1].page!==x.page)d.push(x);else d[d.length-1].title+=' / '+x.title;
+  if(d.length<3){d.length=0;for(let i=0;i<pages.length;i+=4){const f=(pages[i].split('\n').find(l=>/[A-Za-z]{3}/.test(l))||'').trim().slice(0,70);d.push({title:f||`Pages ${i+1} to ${Math.min(i+4,pages.length)}`,page:i+1})}}
+  if(d[0].page>1)d.unshift({title:'Opening pages',page:1});
+  const out=[];
+  d.forEach((x,i)=>{const e=i+1<d.length?Math.max(x.page,d[i+1].page-1):pages.length;let f=x.page,part=[],k=0;
+    const flush=to=>{if(part.length)out.push({t:x.title+(k++?' (cont.)':''),f,e:to,x:part.join('\n\n')});part=[]};
+    for(let p=x.page;p<=e;p++){const t=`[p.${p}]\n${pages[p-1]}`;if(part.length&&part.join('').length+t.length>12000){flush(p-1);f=p}part.push(t)}flush(e)});
+  return out.filter(s=>s.x.replace(/\[p\.\d+\]/g,'').trim().length>30);
+}
+/* Word and text: sections from headings, or even parts if there are none */
+function textSections(blocks){
+  const out=[];let cur=null;
+  for(const b of blocks){if(b.h||!cur||cur.x.length>10000){cur={t:b.h?b.text.slice(0,80):(cur?cur.t.replace(/ \(cont\.\)$/,'')+' (cont.)':'Start'),f:0,e:0,x:''};out.push(cur);if(b.h)continue}cur.x+=(cur.x?'\n\n':'')+b.text}
+  return out.filter(s=>s.x.trim().length>30);
+}
+async function readDocx(buf){
+  await libs('docx');
+  const r=await window.mammoth.convertToHtml({arrayBuffer:buf});
+  const doc=new DOMParser().parseFromString(r.value,'text/html');
+  return textSections([...doc.body.children].map(el=>({h:/^H[1-3]$/.test(el.tagName),text:el.textContent.replace(/\s+/g,' ').trim()})).filter(b=>b.text));
+}
+const readText=s=>textSections(String(s).split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).flatMap(p=>{const m=/^(#{1,3})\s+(.+?)\s*$/m.exec(p);if(m&&p.startsWith(m[0]))return[{h:true,text:m[2]},...(p.slice(m[0].length).trim()?[{h:false,text:p.slice(m[0].length).trim()}]:[])];return[{h:false,text:p}]}));
+async function readFile(file,prog){
+  const k=fileKind(file);if(!k)throw{message:'Apprentice can read PDF, Word (.docx) and text files. For a Google Doc, choose File, then Download, then PDF or Microsoft Word, and upload that.'};
+  if(file.size>60e6)throw{message:'That file is over 60 MB. Try a smaller copy of it.'};
+  let secs,pages=0;
+  if(k==='pdf'){const r=await readPdf(await file.arrayBuffer(),prog);pages=r.pages.length;secs=pdfSections(r.pages,r.marks);
+    if(r.pages.join('').length<pages*40)throw{message:'This PDF has almost no text in it. It may be scanned pages, which Apprentice can\'t read yet.'}}
+  else if(k==='docx')secs=await readDocx(await file.arrayBuffer());
+  else secs=readText(await file.text());
+  if(!secs.length)throw{message:'No text found in that file.'};
+  return{kind:k,pages,chars:secs.reduce((a,s)=>a+s.x.length,0),secs};
+}
+
+/* storage: section text lives in its own documents, so the project stays small */
+function packDocs(secs){const docs=[];let cur=[],n=0;for(const s of secs){if(n+s.x.length>40000&&cur.length){docs.push(cur);cur=[];n=0}cur.push(s);n+=s.x.length}if(cur.length)docs.push(cur);return docs}
+async function saveSrc(id,secs){
+  SRC[id]=secs;const docs=packDocs(secs);
+  if(store.mode==='db'&&store.col){for(let i=0;i<docs.length;i++)await store.col.doc('src-'+id+'-'+i).set({s:docs[i]})}
+  else{try{localStorage.setItem('lp.src.'+id,JSON.stringify(secs))}catch(e){note('This file is too big to keep on this device. It works until you close the page. Open Apprentice from Claude while signed in to keep it.')}}
+  return docs.length;
+}
+const docVal=r=>{let x=r;if(x&&typeof x.data==='function')x=x.data();return x&&(x.s||(x.data&&x.data.s)||(x.value&&x.value.s))||null};
+async function loadSrc(){
+  for(const m of P.materials||[]){if(!m.file||SRC[m.id])continue;
+    try{if(store.mode==='db'&&store.col){let all=[];for(let i=0;i<(m.file.docs||1);i++){const s=docVal(await store.col.doc('src-'+m.id+'-'+i).get());if(s)all=all.concat(s)}if(all.length)SRC[m.id]=all}
+      else{const s=JSON.parse(localStorage.getItem('lp.src.'+m.id)||'null');if(s)SRC[m.id]=s}}catch(e){}}
+}
+function ensureSrc(){return srcLoading||(srcLoading=loadSrc().finally(()=>{srcLoading=null}))}
+const matAll=m=>(m.text||'')+' '+(SRC[m.id]||[]).map(s=>s.x).join(' ');
+
+/* picking: split every material into pieces, score them against what this prompt is about, send the best */
+const STOP=new Set('the and for you your with that this from into what when then them they are can will how have has its use using each about after before more most only also not but all any one two can\'t don\'t learner session sessions lesson lessons'.split(' '));
+const terms=s=>[...new Set((String(s).toLowerCase().match(/[a-z0-9][a-z0-9+/-]{2,}/g)||[]).filter(w=>!STOP.has(w)))].slice(0,80);
+function pieces(text,max){
+  const units=String(text).split(/\n(?=\[p\.\d+\])/).flatMap(u=>u.length<=max?[u]:u.split(/\n\s*\n/)).flatMap(u=>u.length<=max?[u]:u.match(new RegExp(`[\\s\\S]{1,${max}}`,'g')));
+  const out=[];let cur='';for(const u of units){if(cur&&cur.length+u.length+2>max){out.push(cur);cur=''}cur+=(cur?'\n\n':'')+u}if(cur.trim())out.push(cur);return out;
+}
+/* sections that list things but teach nothing: kept in contents, left out of excerpts */
+const NOISE=/^(opening pages|table of contents|contents|index)( \(cont\.\))?$/i;
+function chunksOf(m){
+  const out=[];
+  for(const s of SRC[m.id]||[]){if(NOISE.test(s.t))continue;let last=s.f;
+    for(let t of pieces(s.x,3500)){if(s.f&&!/^\[p\.\d+\]/.test(t))t=`[p.${last}]\n`+t;const pg=[...t.matchAll(/\[p\.(\d+)\]/g)].map(x=>+x[1]);if(pg.length)last=pg[pg.length-1];
+      if((t.match(/\.{6,}/g)||[]).length>8)continue;out.push({where:s.t+(pg.length?(pg[0]!==last?`, pp. ${pg[0]}-${last}`:`, p. ${pg[0]}`):''),text:t})}}
+  if(m.text)pieces(m.text,3500).forEach((t,i,a)=>out.push({where:a.length>1?`pasted text, part ${i+1}`:'pasted text',text:t}));
+  return out;
+}
+function scorePiece(c,ts){const tl=(c.mt+' '+c.where).toLowerCase(),tx=c.text.toLowerCase();let sc=0;for(const w of ts){if(tl.includes(w))sc+=4;let k=0,i=-1;while(k<5&&(i=tx.indexOf(w,i+1))>=0)k++;sc+=k}return sc/Math.sqrt(1+c.text.length/1500)}
+function matText(limit,focus){
+  const ts=terms(focus||''),pool=[];
+  (P.materials||[]).forEach((m,mi)=>chunksOf(m).forEach((c,ci)=>pool.push({...c,mi,ci,mt:m.title})));
+  let order,cap=Infinity;
+  if(ts.length){order=pool.map(c=>({...c,sc:scorePiece(c,ts)})).filter(c=>c.sc>0).sort((a,b)=>b.sc-a.sc||a.mi-b.mi||a.ci-b.ci);if(!order.length)order=pool}
+  else{order=pool;cap=8000}
+  let left=limit;const got=new Map(),per={};
+  for(const c of order){if(left<300)break;if((per[c.mi]||0)>=cap)continue;const t=c.text.slice(0,Math.min(left,cap-(per[c.mi]||0)));left-=t.length;per[c.mi]=(per[c.mi]||0)+t.length;if(!got.has(c.mi))got.set(c.mi,[]);got.get(c.mi).push({ci:c.ci,where:c.where,text:t})}
+  return JSON.stringify((P.materials||[]).map((m,mi)=>{const o={title:m.title,slot:m.slot,note:m.note};if(link(m.url))o.url=m.url;
+    if(m.file)o.contents=(m.file.secs||[]).slice(0,80).map(s=>s.f?`${s.t} (pp. ${s.f}-${s.e})`:s.t);
+    const g=got.get(mi);if(g)o.excerpts=g.sort((a,b)=>a.ci-b.ci).map(x=>({where:x.where,text:x.text}));return o}));
+}
 /* plan: outline, then lessons, then panel review */
 function outlinePrompt(){
   const S=sizing();
   return `You plan a learning project. Today is ${today()}. These principles come from leading learning researchers and practitioners. Treat them as hard rules:
 ${PANEL}
 Learner: ${JSON.stringify(P.answers)}
-Materials (titles only): ${JSON.stringify(P.materials.map(m=>({title:m.title,slot:m.slot,note:m.note})))}
+Materials (titles, and the sections of any uploaded file): ${JSON.stringify(P.materials.map(m=>({title:m.title,slot:m.slot,note:m.note,...(m.file?{contents:(m.file.secs||[]).slice(0,80).map(s=>s.f?`${s.t} (pp. ${s.f}-${s.e})`:s.t)}:{})})))}
+When a file's contents are listed, cover the parts of it the learner's goal needs, in a sensible order.
 Time: about ${S.W} minutes a week, so about ${S.per} sessions a week. Sessions 1 to 4 are ${S.early[0]} to ${S.early[1]} minutes. Later sessions are ${S.later[0]} to ${S.later[1]} minutes. Never longer than ${S.max}. More time means more sessions, not longer ones, but only on the days and times the learner named: one session per practice day, and two on the same day only if the learner named two times at least 3 hours apart. If their weekly time is more than fits, do not add sessions; the extra time is optional free play.
 Build:
 1. A skill map: 5 to 10 skills in areas foundation, core and applied, each with the ids it depends on. Start from what the learner already knows.
@@ -693,10 +818,10 @@ Learner: ${JSON.stringify(P.answers)}
 Plan: ${JSON.stringify({goal:pl.goal,skills:pl.skills,sessions:pl.sessions.map(s=>({n:s.n,title:s.title,objective:s.objective,minutes:s.minutes,skills:s.skills}))})}
 Sessions done, with the learner's notes on what was hard: ${JSON.stringify(P.done)}
 Things the learner got stuck on: ${JSON.stringify((P.stuck||[]).slice(-10).map(x=>({session:x.n,part:x.part,said:x.q,recall:x.recallQ})))}. Bring each one back as a recall question in the next session you write, and slow down on it in practice.
-Materials, with any text the learner pasted (transcripts, manual pages, notes): ${matText(24000)}
+Materials. "excerpts" are the parts of the learner's pasted text and uploaded files that best match these sessions. In uploaded PDFs each page starts with a tag like [p.83]. "contents" lists every section of an uploaded file: ${matText(24000,ns.map(n=>{const s=pl.sessions.find(x=>x.n===n);return s?[s.title,s.objective,...(s.skills||[]).map(id=>(pl.skills.find(k=>k.id===id)||{}).name||'')].join(' '):''}).join(' '))}
 How to write each lesson:
 - Teach it yourself. The lesson holds the real content: 3 to 5 key points, each one or two sentences with specifics (names of controls, steps, numbers, terms), and a worked example done step by step. Never make "watch this video" or "read this chapter" the lesson.
-- When the learner's pasted text covers the topic, teach from it and say where in "source" (page, section or timestamp). When it doesn't, teach from general knowledge and set "general": true. Never invent quotes, page numbers or timestamps.
+- When the excerpts cover the topic, teach from them and say where in "source" (material title plus page, section or timestamp). For a PDF, use the page numbers from its [p.N] tags. Only cite pages you were given. When it doesn't, teach from general knowledge and set "general": true. Never invent quotes, page numbers or timestamps.
 - Never guess the names of buttons, menus or screens on a specific device or program. Use a name only if it appears in the learner's pasted text or you are certain of it for that exact model. Otherwise describe the control by what it does and tell the learner which word to search for in their manual.
 - One main idea per lesson. Beginners get smaller steps and a full worked example. Later lessons give less hand-holding.
 - Session 1 is the learner's first contact with the subject, so keep it light: at most 3 key points and a worked example of at most 5 steps.
@@ -722,7 +847,7 @@ function reviewPrompt(lessons){
 ${PANEL}
 Learner: ${JSON.stringify({learn:P.answers.learn,prior:P.answers.prior,floor:P.answers.floor,great:P.answers.great,examples:P.answers.examples})}
 Lessons: ${JSON.stringify(lessons)}
-The learner's materials: ${matText(16000)}
+The learner's materials (excerpts are the parts that best match these lessons; PDF pages start with [p.N]): ${matText(16000,JSON.stringify(lessons).slice(0,6000))}
 ${unused.length?`These materials the learner gave have not been used in any lesson yet: ${JSON.stringify(unused)}. Wherever one fits a lesson below, add it to that lesson's "deeper" list, pointing to the specific part that fits.`:''}
 Every "deeper" item must point to a specific part (a page, section, tab, single video or timestamp), never a whole manual or playlist, unless the learner's materials give nothing more specific.
 ${STYLE}
@@ -748,7 +873,7 @@ function cleanDetail(d,s){
 }
 const total=d=>[d.try||d.recall,d.lesson,d.practice,d.check].reduce((a,p)=>a+(p?p.minutes:0),0);
 async function writeLessons(ns,stage){
-  say(stage[0]);
+  await ensureSrc();say(stage[0]);
   const raw=pj(await ai(lessonPrompt(ns),'complex'));
   let ses=(raw.sessions||[]).filter(x=>x&&ns.includes(+x.n));
   say(stage[1]);
@@ -757,7 +882,7 @@ async function writeLessons(ns,stage){
   for(const x of ses){const s=P.plan.sessions.find(q=>q.n===+x.n);if(s){s.detail=cleanDetail(x.detail,s);if(s.detail)s.minutes=total(s.detail)}}
 }
 async function buildPlan(){
-  if(busy)return;busy=true;document.querySelectorAll('.buildbtn,#build').forEach(b=>b.disabled=true);
+  if(busy){say('Finishing what you just added, then building...');await idle();if(busy)return}busy=true;document.querySelectorAll('.buildbtn,#build').forEach(b=>b.disabled=true);
   try{
     say('Step 1 of 3: planning your sessions...');
     const out=pj(await ai(outlinePrompt(),'complex'));
@@ -800,13 +925,13 @@ Session: ${JSON.stringify({title:s.title,objective:s.objective})}
 The part they're stuck on: ${part}
 Tonight's lesson: ${JSON.stringify(d)}
 What they said: ${JSON.stringify(q||'(they did not say)')}
-Materials: ${matText(12000)}
+Materials (excerpts are the parts that best match tonight's lesson; PDF pages start with [p.N]): ${matText(12000,[s.title,s.objective,part,q,d&&d.lesson&&d.lesson.title,...(d&&d.lesson&&d.lesson.points||[])].join(' '))}
 Return JSON only: {"nudge":"","hint":"","source":"","answer":[""],"recallQ":""}`;
 }
 async function askStuck(n,part){
   const k=n+':'+part,st=ST[k],s=P.plan.sessions.find(x=>x.n===n);if(!st||!s||busy)return;
   busy=true;st.step='loading';render();
-  try{const r=pj(await ai(stuckPrompt(s,part,st.q)));st.res={nudge:String(r.nudge||''),hint:String(r.hint||''),source:String(r.source||''),answer:arr(r.answer),recallQ:String(r.recallQ||'')};st.step='nudge'}
+  try{await ensureSrc();const r=pj(await ai(stuckPrompt(s,part,st.q)));st.res={nudge:String(r.nudge||''),hint:String(r.hint||''),source:String(r.source||''),answer:arr(r.answer),recallQ:String(r.recallQ||'')};st.step='nudge'}
   catch(e){st.step='ask';st.err=errText(e)}
   busy=false;render();
 }
@@ -843,12 +968,13 @@ document.addEventListener('click',e=>{
 async function sendTalk(text){
   if(busy)return;busy=true;P.talk.push({r:'me',t:text});renderTalk(true);
   try{
+    await ensureSrc();
     const reply=await ai(`You are the learner's mentor, the link between them and their learning materials. You follow these principles from leading learning researchers:
 ${PANEL}
 ${STYLE} Under 170 words.
 When they name what is lacking or what they're stuck on: teach the fix yourself in a few concrete steps, map it to a skill in their plan, give one specific drill for the next session with a clear finish line, and point to the part of their materials that goes deeper (by title, with where only if their pasted text shows it). If their materials don't cover it, say so and label your answer as general knowledge. Push them to judge their own work against their examples of good. Plain text only.
 Project: ${JSON.stringify({answers:P.answers,plan:P.plan&&{goal:P.plan.goal,skills:P.plan.skills},done:P.done})}
-Materials: ${matText(12000)}
+Materials (excerpts are the parts that best match this conversation; PDF pages start with [p.N]): ${matText(12000,P.talk.filter(m=>m.r==='me').slice(-3).map(m=>m.t).join(' '))}
 Conversation:
 ${tx(P.talk)}`);
     P.talk.push({r:'mentor',t:reply.trim()});save();
@@ -870,7 +996,7 @@ function renderMaterials(){
   P.materials.forEach(m=>{if(!m.id)m.id=newId()});
   $('#slots').innerHTML=SLOTS.map(s=>{
     const items=P.materials.filter(m=>m.slot===s.k);const gaps=s.auto?[]:P.gaps.filter(g=>g.slot===s.k);
-    return`<div class="slot"><div><h3>${s.t}</h3><p class="what">${s.w}</p></div><div class="list">${items.map(m=>`<div class="item"><b>${link(m.url)?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>`:esc(m.title)}</b>${m.note?`<div class="mute">${esc(m.note)}</div>`:''}${m.text?`<span class="reads"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>Apprentice can teach from this</span>`:''}<details><summary>${m.text?'Edit text':'Add transcript or text'}</summary><textarea data-id="${esc(m.id)}" aria-label="Text for ${esc(m.title)}">${esc(m.text||'')}</textarea><button class="btn savetext" data-id="${esc(m.id)}">Save text</button></details></div>`).join('')}${!items.length&&s.auto?`<div class="auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>${s.auto}</div>`:''}${gaps.map(g=>`<div class="tip"><b>Consider: could improve your results</b>${esc(g.advice)}</div>`).join('')}${!items.length&&!gaps.length&&!s.auto?'<p class="none">Nothing yet. You can still build your plan.</p>':''}</div></div>`}).join('');
+    return`<div class="slot"><div><h3>${s.t}</h3><p class="what">${s.w}</p></div><div class="list">${items.map(m=>`<div class="item"><b>${link(m.url)?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>`:esc(m.title)}</b>${m.note?`<div class="mute">${esc(m.note)}</div>`:''}${m.file?`<div class="mute small">${esc(m.file.name)}: ${m.file.kind==='pdf'?m.file.pages+' pages, ':''}${(m.file.secs||[]).length} sections</div>`:''}${m.text||m.file?`<span class="reads"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>Apprentice can teach from this</span>`:''}<details><summary>${m.text?'Edit text':'Add transcript or text'}</summary><textarea data-id="${esc(m.id)}" aria-label="Text for ${esc(m.title)}">${esc(m.text||'')}</textarea><button class="btn savetext" data-id="${esc(m.id)}">Save text</button></details></div>`).join('')}${!items.length&&s.auto?`<div class="auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>${s.auto}</div>`:''}${gaps.map(g=>`<div class="tip"><b>Consider: could improve your results</b>${esc(g.advice)}</div>`).join('')}${!items.length&&!gaps.length&&!s.auto?'<p class="none">Nothing yet. You can still build your plan.</p>':''}</div></div>`}).join('');
   $('#buildrow').hidden=P.status!=='materials';
 }
 function whyPrinciple(w){const p=PRINCIPLES.find(x=>x.t.toLowerCase()===String(w.principle||'').toLowerCase().replace(/\.$/,''));return p?p.t:''}
@@ -887,8 +1013,8 @@ const keys=h=>h.replace(/(^|[\s(\/])([A-Z][A-Z0-9-]*[A-Z0-9](?: [A-Z][A-Z0-9-]*[
 /* control names a lesson uses, for the materials check */
 const ctrlNames=t=>{const out=new Set();String(t||'').replace(/(^|[\s(\/])([A-Z][A-Z0-9-]*[A-Z0-9](?: [A-Z][A-Z0-9-]*[A-Z0-9])*)(?=$|[\s).,;:!?\/])/g,(m,a,w)=>{if(!w.split(' ').some(x=>NOTKEY.has(x))&&!/^[KBQF]\d{1,2}$/.test(w))out.add(w);return m});return[...out]};
 function unseenControls(d){
-  const txt=P.materials.map(m=>(m.text||'')+' '+(m.note||'')+' '+m.title).join(' ').toUpperCase();
-  if(P.materials.reduce((a,m)=>a+(m.text||'').length,0)<300)return[];
+  const txt=P.materials.map(m=>matAll(m)+' '+(m.note||'')+' '+m.title).join(' ').toUpperCase();
+  if(P.materials.reduce((a,m)=>a+matAll(m).trim().length,0)<300)return[];
   const L=d.lesson,all=[...L.points,...(L.example?L.example.steps:[]),L.notice,d.practice.task,...d.practice.steps,d.practice.doneWhen,d.try?d.try.task:''].join(' \n ');
   return ctrlNames(all).filter(w=>!txt.includes(w)).slice(0,6);
 }
@@ -1068,7 +1194,7 @@ function exportText(withText){
   S.filter(x=>P.done[x.n]).forEach(x=>out.push(`- Session ${x.n} ${P.done[x.n].level==='partly'?'partly done':P.done[x.n].level==='notyet'?'finished but not done yet':'done'} on ${P.done[x.n].on||'?'}${P.done[x.n].note?`. Note: ${P.done[x.n].note}`:''}`));
   (P.stuck||[]).forEach(x=>out.push(`- Got stuck in session ${x.n} (${x.part}) on ${x.on||'?'}${x.q?`: "${x.q}"`:''}${x.recallQ?`. Recall question to bring back: ${x.recallQ}`:''}`));out.push('');
   if((L.skills||[]).length){out.push('## Skills','');L.skills.forEach(k=>out.push(`- **${k.name}** (${k.area}): ${k.note}`));out.push('')}
-  out.push('## Materials','');(P.materials||[]).forEach(m=>{out.push(`### ${m.title}`,m.url?`Link: ${m.url}`:'',m.note||'');if(withText&&m.text)out.push('','Text the learner provided:','',m.text);out.push('')});
+  out.push('## Materials','');(P.materials||[]).forEach(m=>{out.push(`### ${m.title}`,m.url?`Link: ${m.url}`:'',m.note||'');if(m.file)out.push(`Uploaded file: ${m.file.name}${m.file.pages?`, ${m.file.pages} pages`:''}. Sections: ${(m.file.secs||[]).map(s=>s.f?`${s.t} (pp. ${s.f}-${s.e})`:s.t).join('; ')}`);if(withText&&m.text)out.push('','Text the learner provided:','',m.text);out.push('')});
   out.push('## Sessions','');
   S.forEach(x=>{const d=x.detail&&x.detail.v===2?x.detail:null;
     out.push(`### Session ${x.n}: ${x.title}${P.done[x.n]?' (done)':''}`,`${fmt(x.date)} · ${d?total(d):x.minutes} min`,x.objective?`Goal: ${x.objective}`:'','');
@@ -1086,8 +1212,9 @@ function exportText(withText){
   });
   return out.join('\n').replace(/\n{3,}/g,'\n\n');
 }
+const fileStem=()=>((P.plan&&P.plan.title||'plan').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/ +/g,'-')||'plan');
 function exportJSON(withText){
-  const p=JSON.parse(JSON.stringify(P));delete p.chat;if(!withText)p.materials.forEach(m=>{delete m.text});
+  const p=JSON.parse(JSON.stringify(P));delete p.chat;if(!withText)p.materials.forEach(m=>{delete m.text});else{p.src={};p.materials.forEach(m=>{if(SRC[m.id])p.src[m.id]=SRC[m.id]})}
   return JSON.stringify({format:'apprentice-project',version:1,exported:today(),
     progress:p.plan.sessions.map(s=>({n:s.n,date:s.date,title:s.title,done:p.done[s.n]?{on:p.done[s.n].on,level:p.done[s.n].level||'done',note:p.done[s.n].note||''}:null})),
     stuck:p.stuck||[],project:p},null,2);
@@ -1100,18 +1227,24 @@ function wireExport(){
   const t=$('#extext');if(!t)return;
   const fill=()=>{t.value=exportText($('#exfull').checked)};
   const dl=$('#exdl');(async()=>{let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}if(!d||!dl.isConnected)return;dl.hidden=false;dl.onclick=async()=>{const m=$('#exmsg');try{await d.save({filename:((P.plan.title||'plan').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/ +/g,'-')||'plan')+'.md',data:t.value});m.textContent='Saved.'}catch(e){m.textContent='Download didn\'t go through. Use Copy instead.'}}})();
-  const js=$('#exjson');(async()=>{let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}if(!d||!js.isConnected)return;js.hidden=false;js.onclick=async()=>{const m=$('#exmsg');try{await d.save({filename:((P.plan.title||'plan').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/ +/g,'-')||'plan')+'.json',data:exportJSON($('#exfull').checked)});m.textContent='Saved.'}catch(e){m.textContent='Download didn\'t go through. Use Copy instead.'}}})();
+  const js=$('#exjson');(async()=>{let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}if(!d||!js.isConnected)return;js.hidden=false;js.onclick=async()=>{const m=$('#exmsg');try{m.textContent='Preparing your data file...';const full=$('#exfull').checked;if(full)await ensureSrc();const miss=full?P.materials.filter(x=>x.file&&!SRC[x.id]).map(x=>x.title):[];
+      await d.save({filename:fileStem()+'.json',data:exportJSON(full)});m.textContent=miss.length?'Saved, but these uploaded files could not be loaded, so their text is not in it: '+miss.join(', ')+'. Reload the page and download again.':'Saved. Keep this file: Load a data file brings this plan back exactly.'}catch(e){m.textContent='Download didn\'t go through. Use Copy instead.'}}})();
   const fi=$('#exfile');if(fi)fi.onchange=async()=>{const m=$('#exmsg'),f=fi.files&&fi.files[0];fi.value='';if(!f)return;
     let raw;try{raw=JSON.parse(await f.text())}catch(e){m.textContent='That file isn\'t a plan file Apprentice can read.';return}
     const pr=raw&&(raw.project||raw.p||raw);
     if(!pr||!pr.plan||!Array.isArray(pr.plan.sessions)||!pr.plan.sessions.length){m.textContent='That file has no plan in it. Use a file made with Download data (.json).';return}
-    importPending=pr;m.innerHTML=`This replaces your current plan with <b>${esc(pr.plan.title||'the plan in the file')}</b> (${pr.plan.sessions.length} sessions). <button class="linkbtn" id="exconfirm">Replace my plan</button> <button class="linkbtn" id="excancel">Cancel</button>`;
+    importPending=pr;m.innerHTML=`This replaces your current plan with <b>${esc(pr.plan.title||'the plan in the file')}</b> (${pr.plan.sessions.length} sessions). Your current plan is downloaded as a backup file first. <button class="linkbtn" id="exconfirm">Replace my plan</button> <button class="linkbtn" id="excancel">Cancel</button>`;
     $('#excancel').onclick=()=>{importPending=null;m.textContent=''};
-    $('#exconfirm').onclick=()=>{const q=importPending;importPending=null;if(!q)return;
+    $('#exconfirm').onclick=async()=>{const q=importPending;if(!q)return;let backed=false;
+      if(P.plan){let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}
+        if(d){m.textContent='Saving a backup of your current plan first...';
+          try{await ensureSrc();await d.save({filename:fileStem()+'-backup-'+today()+'.json',data:exportJSON(true)});backed=true}
+          catch(e){m.textContent='Couldn\'t save a backup of your current plan, so nothing was replaced. Use Download data (.json) first, then load the file again.';importPending=null;return}}}
+      importPending=null;
       const keep={chat:P.chat,talk:P.talk},texts={};(P.materials||[]).forEach(x=>{if(x.text)texts[x.id]=x.text});
       const next=Object.assign(blank(),q);if(!q.chat)next.chat=keep.chat;if(!q.talk)next.talk=keep.talk;
       (next.materials||[]).forEach(x=>{if(!x.text&&texts[x.id])x.text=texts[x.id]});
-      P=next;DM=null;save();render();note('Plan loaded from your file.')}};
+      const src=next.src||{};delete next.src;P=next;DM=null;save();render();note('Plan loaded from your file.');m.textContent='Loaded '+(P.plan.title||'your plan')+'.'+(backed?' A backup of the plan it replaced was downloaded.':'');(async()=>{for(const id in src)if(Array.isArray(src[id])){const m=P.materials.find(x=>x.id===id);const n=await saveSrc(id,src[id]);if(m&&m.file)m.file.docs=n}save();render()})().catch(()=>note('The plan loaded, but its uploaded files did not save. Upload them again in Materials.'))}};
   fill();$('#exfull').onchange=fill;
   $('#excopy').onclick=async()=>{const m=$('#exmsg');try{await navigator.clipboard.writeText(t.value);m.textContent='Copied. Paste it into the other AI.'}catch(e){t.focus();t.select();m.textContent='Text selected. Press Cmd+C (or Ctrl+C) to copy.'}};
 }
@@ -1197,7 +1330,56 @@ function example(){
 $('#iform').onsubmit=e=>{e.preventDefault();const t=$('#iin').value.trim();if(!t||busy)return;$('#iin').value='';sendIntake(t)};
 $('#tform').onsubmit=e=>{e.preventDefault();const t=$('#tin').value.trim();if(!t||busy)return;$('#tin').value='';sendTalk(t)};
 for(const[i,f]of[['#iin','#iform'],['#tin','#tform']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$(f).requestSubmit()}});
-$('#addf').onsubmit=e=>{e.preventDefault();const it={id:newId(),title:$('#mt').value.trim(),url:link($('#mu').value.trim()),note:$('#mn').value.trim(),text:$('#mx').value.trim().slice(0,20000)};if(!it.title)return;$('#addf').reset();if(EX){P.materials.push({...it,slot:'reference'});render();return}sortMaterials(it)};
+/* add many: files and videos, each becomes its own material */
+let QF=[];const VR=[];
+function renderQueue(){
+  $('#fqueue').innerHTML=QF.map((f,i)=>`<li><span>${esc(f.name)} <span class="mute">${f.size>1e6?(f.size/1e6).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1e3))+' KB'}</span></span><button type="button" class="linkbtn" data-qi="${i}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('');
+  $('#fadd').hidden=!QF.length;$('#fadd').textContent=QF.length>1?`Add these ${QF.length} files`:'Add this file';
+}
+function queueFiles(list){const bad=[];for(const f of list){if(isVideo(f)){VR.push({title:f.name.replace(/\.[^.]+$/,''),url:'',text:''});continue}if(!fileKind(f)){bad.push(f.name);continue}if(!QF.some(q=>q.name===f.name&&q.size===f.size))QF.push(f)}
+  renderQueue();renderVideos();$('#fmsg').textContent=bad.length?'Apprentice can\'t read '+bad.join(', ')+'. It reads PDF, Word (.docx) and text files.':''}
+function renderVideos(){
+  $('#vrows').innerHTML=VR.map((v,i)=>`<div class="vrow"><label>Name<input data-vi="${i}" data-k="title" value="${esc(v.title)}" placeholder="EMX-1 step sequencing tutorial"></label><label>Link<input data-vi="${i}" data-k="url" value="${esc(v.url)}" placeholder="https://"></label><label class="wide">Transcript (optional now, paste it later if you need to)<textarea data-vi="${i}" data-k="text" placeholder="Paste the transcript here">${esc(v.text)}</textarea></label><button type="button" class="linkbtn" data-vx="${i}">Remove</button></div>`).join('');
+  $('#vadd').hidden=!VR.length;$('#vadd').textContent=VR.length>1?`Add these ${VR.length} videos`:'Add this video';
+}
+async function commitItems(added,msg){
+  if(!added.length){$('#fmsg').textContent=msg;return}$('#fmsg').textContent='Sorting what you added...';
+  if(EX){added.forEach(it=>P.materials.push({...it,slot:'reference'}));render();$('#fmsg').textContent=msg;return}
+  if(added.length===1){await sortMaterials(added[0]);$('#fmsg').textContent=msg;return}
+  added.forEach(it=>P.materials.push({...it,slot:'reference'}));save();await sortMaterials();
+  for(const it of added)if(!P.materials.some(m=>m.id===it.id))P.materials.push({...it,slot:'reference'});save();render();$('#fmsg').textContent=msg;
+}
+async function addFiles(){
+  if(!QF.length)return;if(busy){$('#fmsg').textContent='Finishing the last batch first...';await idle()}const fls=QF.slice(),fm=$('#fmsg'),added=[],failed=[];busy=true;$('#fadd').disabled=true;
+  for(let k=0;k<fls.length;k++){const fl=fls[k],tag=fls.length>1?` (${k+1} of ${fls.length})`:'',it={id:newId(),title:fl.name.replace(/\.[^.]+$/,''),url:'',note:'',text:''};
+    fm.textContent='Reading '+fl.name+tag+'...';
+    try{const r=await readFile(fl,s=>{fm.textContent='Reading '+fl.name+tag+': '+s});fm.textContent='Saving '+fl.name+tag+'...';
+      const docs=EX?0:await saveSrc(it.id,r.secs);if(EX)SRC[it.id]=r.secs;
+      it.file={name:fl.name,kind:r.kind,pages:r.pages,chars:r.chars,docs,secs:r.secs.map(s=>({t:s.t,f:s.f,e:s.e}))};added.push(it)}
+    catch(err){failed.push(fl.name+': '+errText(err))}}
+  QF=QF.filter(f=>!fls.includes(f));busy=false;$('#fadd').disabled=false;renderQueue();
+  await commitItems(added,[added.length?`Added ${added.length} file${added.length>1?'s':''}. Lessons will look up the parts they need.`:'',failed.length?'Not added: '+failed.join(' · '):''].filter(Boolean).join(' '));
+}
+async function addVideos(){
+  if(!VR.length)return;if(busy){$('#fmsg').textContent='Finishing the last batch first...';await idle()}
+  const added=VR.filter(v=>v.title.trim()||v.url.trim()).map(v=>({id:newId(),title:v.title.trim()||v.url.trim(),url:link(v.url.trim()),note:v.text.trim()?'Video, with its transcript':'Video. Apprentice can\'t watch it: open "Add transcript or text" on this item and paste its transcript.',text:v.text.trim().slice(0,20000)}));
+  VR.length=0;renderVideos();const nt=added.filter(a=>!a.text).length;
+  await commitItems(added,`Added ${added.length} video${added.length>1?'s':''}.${nt?` ${nt} still need${nt>1?'':'s'} a transcript: paste it on the item so lessons can use it.`:''}`);
+}
+$('#fpick').onclick=()=>$('#mfile').click();
+$('#mfile').addEventListener('change',()=>{queueFiles([...$('#mfile').files]);$('#mfile').value=''});
+$('#fqueue').addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(b){QF.splice(+b.dataset.qi,1);renderQueue()}});
+$('#fadd').onclick=addFiles;
+$('#vplus').onclick=()=>{VR.push({title:'',url:'',text:''});renderVideos();const ins=$('#vrows').querySelectorAll('input[data-k="title"]');ins[ins.length-1].focus()};
+$('#vrows').addEventListener('input',e=>{const t=e.target;if(t.dataset.vi!=null)VR[+t.dataset.vi][t.dataset.k]=t.value});
+$('#vrows').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b){VR.splice(+b.dataset.vx,1);renderVideos()}});
+$('#vadd').onclick=addVideos;
+$('#addf').onsubmit=async e=>{e.preventDefault();if(busy)return;const fm=$('#fmsg');
+  const it={id:newId(),title:$('#mt').value.trim(),url:link($('#mu').value.trim()),note:$('#mn').value.trim(),text:$('#mx').value.trim().slice(0,20000)};
+  if(!it.title){fm.textContent='Give it a name.';return}fm.textContent='';
+  $('#addf').reset();if(EX){P.materials.push({...it,slot:'reference'});render();return}sortMaterials(it)};
+{const d=$('#mdrop');['dragenter','dragover'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(t=>d.addEventListener(t,()=>d.classList.remove('over')));
+ d.addEventListener('drop',e=>{e.preventDefault();const fls=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fls.length)queueFiles(fls)})}
 $('#slots').addEventListener('click',e=>{const b=e.target.closest('.savetext');if(!b)return;const id=b.dataset.id;const ta=[...document.querySelectorAll('#slots textarea')].find(t=>t.dataset.id===id);const m=P.materials.find(x=>x.id===id);if(!m||!ta)return;m.text=ta.value.trim().slice(0,20000);save();render();note(m.text?'Saved. Apprentice will teach from it in your next lessons.':'Text removed.')});
 $('#build').onclick=buildPlan;
 $('#wgrid').innerHTML=Array.from({length:24},(_,i)=>`<span class="${i<9?'d':i===9?'n':''}"></span>`).join('');
@@ -1211,7 +1393,7 @@ $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Click ag
 addEventListener('hashchange',render);
 
 render();
-initStore().then(p=>{if(p&&p.status){const mine=Object.assign(blank(),p);if(EX)MINE=mine;else P=mine}if(location.hash==='#example'&&!EX){$('#tryex').click();return}if(!EX)render()});
+initStore().then(p=>{if(p&&p.status){const mine=Object.assign(blank(),p);if(EX)MINE=mine;else{P=mine;ensureSrc().then(()=>{if(!busy)render()})}}if(location.hash==='#example'&&!EX){$('#tryex').click();return}if(!EX)render()});
 }
 </script>
 </body>

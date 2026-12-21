@@ -35,8 +35,9 @@ async function sendIntake(text){
     P.chat.push({r:'mentor',t:String(out.reply||'')});
     if(out.complete){P.status='materials';P.current=9}
     save();
-  }catch(e){P.chat.pop();$('#iin').value=text;note(errText(e))}
+  }catch(e){P.chat.pop();$('#iin').value=text;note(errText(e));var ierr=errText(e)}
   busy=false;render();
+  if(ierr){const c=$('#ichat');if(c){const d=document.createElement('p');d.className='small';d.setAttribute('role','alert');d.style.cssText='color:#b3261e;margin:8px 0';d.textContent='Not sent: '+ierr;c.appendChild(d);d.scrollIntoView({block:'nearest'})}}
   if(P.status==='materials'&&!P.materials.length&&!EX)sortMaterials();
 }
 

@@ -17,6 +17,8 @@ export function controlNames(text) {
 }
 
 const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+// text of an uploaded file, carried in an exported plan as p.src[materialId]
+const srcText = (p, m) => ((p.src || {})[m.id] || []).map((x) => x.x || '').join(' ');
 const lessonText = (d) => [
   ...(d.lesson.points || []), ...((d.lesson.example && d.lesson.example.steps) || []), d.lesson.notice,
   d.practice.task, ...(d.practice.steps || []), d.practice.doneWhen, d.try ? d.try.task : '',
@@ -51,14 +53,14 @@ export const CHECKS = [
     test: (s, d) => (d.deeper || []).every((x) => !x.url || /^https:\/\//.test(x.url)) },
   { id: 'says-its-source', severity: 'should', rule: 'The lesson says where it came from: a source in the materials, or general knowledge.',
     test: (s, d) => !!(d.lesson.general || words(d.lesson.source) >= 2) },
-  { id: 'controls-in-materials', severity: 'should', rule: 'Every control name the lesson uses appears in the learner\'s materials (when they pasted text).',
+  { id: 'controls-in-materials', severity: 'should', rule: 'Every control name the lesson uses appears in the learner\'s materials (when they pasted text or uploaded a file).',
     test: (s, d, p) => {
-      const pasted = (p.materials || []).reduce((a, m) => a + (m.text || '').length, 0);
+      const pasted = (p.materials || []).reduce((a, m) => a + (m.text || '').length + srcText(p, m).length, 0);
       if (pasted < 300) return true;
-      const txt = (p.materials || []).map((m) => `${m.text || ''} ${m.note || ''} ${m.title}`).join(' ').toUpperCase();
+      const txt = (p.materials || []).map((m) => `${m.text || ''} ${srcText(p, m)} ${m.note || ''} ${m.title}`).join(' ').toUpperCase();
       return controlNames(lessonText(d)).every((w) => txt.includes(w));
     },
-    detail: (s, d, p) => { const txt = (p.materials || []).map((m) => `${m.text || ''} ${m.note || ''} ${m.title}`).join(' ').toUpperCase(); return controlNames(lessonText(d)).filter((w) => !txt.includes(w)).join(', '); } },
+    detail: (s, d, p) => { const txt = (p.materials || []).map((m) => `${m.text || ''} ${srcText(p, m)} ${m.note || ''} ${m.title}`).join(' ').toUpperCase(); return controlNames(lessonText(d)).filter((w) => !txt.includes(w)).join(', '); } },
 ];
 
 export function checkProject(project) {

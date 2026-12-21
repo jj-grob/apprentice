@@ -11,8 +11,8 @@ const keys=h=>h.replace(/(^|[\s(\/])([A-Z][A-Z0-9-]*[A-Z0-9](?: [A-Z][A-Z0-9-]*[
 /* control names a lesson uses, for the materials check */
 const ctrlNames=t=>{const out=new Set();String(t||'').replace(/(^|[\s(\/])([A-Z][A-Z0-9-]*[A-Z0-9](?: [A-Z][A-Z0-9-]*[A-Z0-9])*)(?=$|[\s).,;:!?\/])/g,(m,a,w)=>{if(!w.split(' ').some(x=>NOTKEY.has(x))&&!/^[KBQF]\d{1,2}$/.test(w))out.add(w);return m});return[...out]};
 function unseenControls(d){
-  const txt=P.materials.map(m=>(m.text||'')+' '+(m.note||'')+' '+m.title).join(' ').toUpperCase();
-  if(P.materials.reduce((a,m)=>a+(m.text||'').length,0)<300)return[];
+  const txt=P.materials.map(m=>matAll(m)+' '+(m.note||'')+' '+m.title).join(' ').toUpperCase();
+  if(P.materials.reduce((a,m)=>a+matAll(m).trim().length,0)<300)return[];
   const L=d.lesson,all=[...L.points,...(L.example?L.example.steps:[]),L.notice,d.practice.task,...d.practice.steps,d.practice.doneWhen,d.try?d.try.task:''].join(' \n ');
   return ctrlNames(all).filter(w=>!txt.includes(w)).slice(0,6);
 }
